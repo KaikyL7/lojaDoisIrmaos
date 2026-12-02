@@ -1,4 +1,3 @@
-// Rotas de produtos e categorias (catálogo público e estoque interno)
 const express = require('express');
 const { consultar, consultarUm, transacao } = require('../db');
 const { ErroHttp, texto, inteiro, dinheiroEmCentavos, id } = require('../erros');
@@ -15,7 +14,6 @@ const SELECT_PRODUTO = `
          p.destaque, p.ativo, p.atualizado_em
     FROM produtos p LEFT JOIN categorias c ON c.id = p.categoria_id`;
 
-/** Monta o WHERE da busca (sempre com parâmetros $1, $2...). */
 function filtrosBusca(query, where = [], params = []) {
   if (query.q) {
     params.push(`%${String(query.q).slice(0, 80)}%`);
@@ -29,7 +27,7 @@ function filtrosBusca(query, where = [], params = []) {
   return { where, params };
 }
 
-/** O catálogo público mostra só se há disponibilidade, nunca a quantidade exata. */
+// O catálogo público mostra só a disponibilidade, nunca a quantidade exata
 function produtoPublico(p) {
   return {
     id: p.id, codigo: p.codigo, nome: p.nome, categoria: p.categoria, categoria_id: p.categoria_id,
@@ -45,9 +43,6 @@ const ORDENS = {
   preco_desc: 'p.preco_centavos DESC, p.nome',
 };
 
-// ---------------------------------------------------------------------
-// Catálogo público
-// ---------------------------------------------------------------------
 rotas.get('/catalogo', async (req, res) => {
   const { where, params } = filtrosBusca(req.query, ['p.ativo']);
   if (req.query.disponivel === '1') where.push('p.quantidade > 0');
@@ -57,7 +52,7 @@ rotas.get('/catalogo', async (req, res) => {
   res.json({ produtos: produtos.map(produtoPublico) });
 });
 
-// Página do produto: aceita o código (HI-001) ou o número do produto
+// Aceita o código (HI-001) ou o id do produto
 rotas.get('/catalogo/:ref', async (req, res) => {
   const ref = String(req.params.ref).slice(0, 30);
   const p = await consultarUm(
@@ -92,20 +87,6 @@ rotas.get('/categorias', async (req, res) => {
   res.json({ categorias });
 });
 
-rotas.post('/categorias', exigirGerente, async (req, res) => {
-  const nome = texto(req.body.nome, 'nome', { obrigatorio: true, max: 60 });
-  const existe = await consultarUm('SELECT 1 FROM categorias WHERE lower(nome) = lower($1)', [nome]);
-  if (existe) throw new ErroHttp(409, 'Já existe uma categoria com esse nome.');
-  const c = await consultarUm(
-    'INSERT INTO categorias (nome, ordem) VALUES ($1, (SELECT COALESCE(MAX(ordem), 0) + 1 FROM categorias)) RETURNING id, nome',
-    [nome]
-  );
-  res.status(201).json(c);
-});
-
-// ---------------------------------------------------------------------
-// Estoque interno (somente funcionários)
-// ---------------------------------------------------------------------
 rotas.get('/produtos', exigirLogin, async (req, res) => {
   const { where, params } = filtrosBusca(req.query);
   if (req.query.inativos !== '1') where.push('p.ativo');

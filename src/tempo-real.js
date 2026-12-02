@@ -29,10 +29,7 @@ function conectar(req, res, { publico = false } = {}) {
   });
 }
 
-/**
- * Envia um evento para todos os navegadores conectados.
- * Visitantes do catálogo público recebem só o aviso, sem quantidades.
- */
+// Visitantes do catálogo público recebem só o aviso, sem quantidades.
 function enviar(evento, dados = {}) {
   const completo = `event: ${evento}\ndata: ${JSON.stringify(dados)}\n\n`;
   const resumido = `event: ${evento}\ndata: {}\n\n`;
@@ -42,18 +39,12 @@ function enviar(evento, dados = {}) {
   }
 }
 
-/**
- * Aviso feito pelo próprio servidor. Só é usado se a escuta do banco
- * estiver fora do ar; com o LISTEN funcionando, quem avisa é o banco.
- */
+// Só é usado se a escuta do banco cair; com o LISTEN funcionando, quem avisa é o banco.
 function avisar(evento, dados = {}) {
   if (!escutandoBanco) enviar(evento, dados);
 }
 
-/**
- * Conexão dedicada que fica escutando os canais "estoque", "devolucao" e "pedido".
- * No Neon, o endereço com "-pooler" não aceita LISTEN, então usamos o endereço direto.
- */
+// No Neon, o endereço com "-pooler" não aceita LISTEN, então a escuta usa o endereço direto.
 async function escutarBanco() {
   const urlDireta = URL_BANCO.replace('-pooler.', '.');
   const ouvinte = new Client({ connectionString: urlDireta, ssl: local ? false : { rejectUnauthorized: false } });

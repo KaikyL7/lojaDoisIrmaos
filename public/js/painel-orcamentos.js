@@ -1,4 +1,3 @@
-// Lista de orçamentos com filtros
 const filtros = document.getElementById('filtros');
 
 async function carregar() {
@@ -64,6 +63,5 @@ iniciarPainel().then(() => {
   if (situacao) document.getElementById('f-situacao').value = situacao;
   carregar();
   carregarPedidos();
-  // Pedido novo chegando pelo site aparece sozinho
   ouvirTempoReal(['pedido'], () => { carregarPedidos(); carregar(); });
 }).catch(() => {});

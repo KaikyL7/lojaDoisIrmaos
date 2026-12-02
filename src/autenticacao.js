@@ -1,4 +1,3 @@
-// Autenticação de funcionários e controle de permissões por perfil
 const { consultarUm, consultar } = require('./db');
 const { ErroHttp } = require('./erros');
 
@@ -20,7 +19,6 @@ function tokenDaRequisicao(req) {
   return token && /^[a-f0-9]{64}$/.test(token) ? token : null;
 }
 
-/** Middleware: coloca o funcionário logado (ou null) em req.usuario. */
 async function carregarUsuario(req, res, next) {
   req.usuario = null;
   const token = tokenDaRequisicao(req);

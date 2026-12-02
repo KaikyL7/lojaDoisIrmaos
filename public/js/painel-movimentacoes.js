@@ -1,4 +1,3 @@
-// Entradas, saídas e histórico de movimentações
 const formMov = document.getElementById('form-mov');
 const selProduto = document.getElementById('m-produto');
 const filtros = document.getElementById('filtros');

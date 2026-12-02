@@ -1,4 +1,3 @@
-// Cadastro de funcionários e perfis de acesso (somente gerente)
 const janela = ligarJanela(document.getElementById('janela'));
 const form = document.getElementById('form-usuario');
 let usuarios = [];

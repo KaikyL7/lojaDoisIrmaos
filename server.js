@@ -1,8 +1,3 @@
-// =====================================================================
-//  Loja Dois Irmãos – Casa & Obra
-//  Servidor web (Node.js + Express) com banco PostgreSQL.
-//  Iniciar:  npm start   →   http://localhost:3000
-// =====================================================================
 const path = require('node:path');
 const fs = require('node:fs');
 const express = require('express');
@@ -19,7 +14,6 @@ const PUBLICO = path.join(__dirname, 'public');
 app.disable('x-powered-by');
 app.set('trust proxy', 1); // atrás do proxy da hospedagem, req.ip é o IP real do visitante
 
-// Cabeçalhos de segurança
 app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
@@ -43,9 +37,6 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: '4mb' }));
 app.use(carregarUsuario);
 
-// ---------------------------------------------------------------------
-// API
-// ---------------------------------------------------------------------
 app.get('/api/eventos', (req, res) => tempoReal.conectar(req, res, { publico: !req.usuario }));
 app.use('/api/auth', require('./src/rotas/auth'));
 app.use('/api', require('./src/rotas/produtos'));
@@ -55,10 +46,6 @@ app.use('/api', require('./src/rotas/pedidos'));
 app.use('/api', require('./src/rotas/usuarios'));
 app.use('/api', (req, res, next) => next(new ErroHttp(404, 'Rota não encontrada.')));
 
-// ---------------------------------------------------------------------
-// Páginas
-// ---------------------------------------------------------------------
-// O painel só abre para funcionários logados
 app.use('/painel', (req, res, next) => {
   if (!req.usuario && (req.path === '/' || req.path.endsWith('.html'))) {
     return res.redirect('/login.html?voltar=' + encodeURIComponent(req.originalUrl));
@@ -66,7 +53,6 @@ app.use('/painel', (req, res, next) => {
   next();
 });
 
-// Fotos de produto guardadas no banco
 app.get('/imagens/:id', async (req, res) => {
   const imagemId = Number(req.params.id);
   const img = Number.isInteger(imagemId) && imagemId > 0
@@ -77,7 +63,6 @@ app.get('/imagens/:id', async (req, res) => {
   res.type(img.tipo).send(img.dados);
 });
 
-// Página de cada produto com endereço próprio: /produto/HI-001
 app.get('/produto/:ref', (req, res) => res.sendFile(path.join(PUBLICO, 'produto.html')));
 
 app.use(express.static(PUBLICO, { extensions: ['html'], maxAge: '5m' }));

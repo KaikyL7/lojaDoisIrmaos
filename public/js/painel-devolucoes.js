@@ -1,4 +1,3 @@
-// Devoluções: registro (todos) e confirmação da condição da mercadoria (gerente)
 const formDev = document.getElementById('form-dev');
 const janela = ligarJanela(document.getElementById('janela-avaliar'));
 let statusFiltro = 'pendente';

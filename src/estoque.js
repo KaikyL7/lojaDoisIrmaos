@@ -1,15 +1,8 @@
-// Regra central do estoque: toda alteração de saldo passa por aqui.
-// Assim o saldo e o histórico de movimentações nunca ficam diferentes.
+// Toda alteração de saldo passa por aqui, assim saldo e histórico nunca ficam diferentes.
 const { ErroHttp } = require('./erros');
 
-/**
- * Movimenta o estoque de um produto. Deve ser chamada dentro de transacao(),
- * recebendo o "cliente" da transação.
- *
- * O "SELECT ... FOR UPDATE" trava a linha do produto até o fim da transação:
- * se dois atendentes venderem o mesmo item ao mesmo tempo, o segundo espera
- * o primeiro terminar e enxerga o saldo já atualizado.
- */
+// Chamar dentro de transacao(). O FOR UPDATE trava a linha do produto: se duas vendas
+// do mesmo item acontecem juntas, a segunda espera e já vê o saldo atualizado.
 async function movimentar(cliente, { produtoId, tipo, variacao, usuarioId, observacao = null, orcamentoId = null, devolucaoId = null }) {
   const { rows } = await cliente.query(
     'SELECT id, nome, quantidade, unidade, ativo FROM produtos WHERE id = $1 FOR UPDATE',

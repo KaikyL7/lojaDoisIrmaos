@@ -1,5 +1,4 @@
-// Catálogo: busca, filtro por categoria e disponibilidade, ordenação.
-// Os filtros ficam no endereço da página (dá para mandar o link já filtrado).
+// Os filtros ficam no endereço da página, então dá para mandar o link já filtrado.
 const grade = document.getElementById('grade');
 const listaCategorias = document.getElementById('categorias');
 const campoBusca = document.getElementById('busca');
@@ -83,4 +82,4 @@ soDisponiveis.checked = filtro.disponivel;
 
 api('/api/categorias').then((r) => { categorias = r.categorias; desenharCategorias(); }).catch(() => {});
 carregarProdutos();
-ouvirTempoReal(['estoque'], carregarProdutos); // disponibilidade sempre atualizada
+ouvirTempoReal(['estoque'], carregarProdutos);

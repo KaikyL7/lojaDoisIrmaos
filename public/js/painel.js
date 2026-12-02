@@ -1,7 +1,4 @@
-// =====================================================================
-//  Estrutura comum do painel: menu lateral, usuário logado e permissões
-//  Cada página chama:  iniciarPainel().then((usuario) => { ... })
-// =====================================================================
+// Cada página do painel chama iniciarPainel().then((usuario) => { ... })
 
 const MENU = [
   { grupo: 'Estoque' },
@@ -90,7 +87,6 @@ async function atualizarContadores() {
   } catch { /* sem contador */ }
 }
 
-/** Esconde elementos marcados com data-gerente para quem não é gerente. */
 function aplicarPermissoes(raiz = document) {
   if (!ehGerente()) raiz.querySelectorAll('[data-gerente]').forEach((el) => el.classList.add('oculto'));
 }
@@ -111,9 +107,6 @@ async function iniciarPainel({ somenteGerente = false } = {}) {
   return USUARIO;
 }
 
-// ---------------------------------------------------------------------
-// Utilidades para janelas (dialog) e formulários
-// ---------------------------------------------------------------------
 function ligarJanela(dialog) {
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog || e.target.closest('[data-fechar]')) dialog.close();
@@ -121,12 +114,10 @@ function ligarJanela(dialog) {
   return dialog;
 }
 
-/** Lê os campos de um formulário como objeto. */
 function dadosFormulario(form) {
   return Object.fromEntries(new FormData(form).entries());
 }
 
-/** Preenche um <select> com os produtos ativos (com o saldo atual). */
 async function preencherSelectProdutos(select, { valorAtual = '', mostrarSaldo = true } = {}) {
   const { produtos } = await api('/api/produtos');
   select.innerHTML = '<option value="">Selecione o produto…</option>' + produtos.map((p) =>
@@ -141,7 +132,6 @@ function rotuloTipo(tipo) {
   return `<span class="tipo tipo-${esc(tipo)}">${nomes[tipo] || esc(tipo)}</span>`;
 }
 
-/** Mostra a variação do saldo com sinal: +10 ou −3 */
 function variacao(m) {
   const d = m.saldo_posterior - m.saldo_anterior;
   return `<b class="${d < 0 ? 'diferenca-neg' : 'diferenca-pos'}">${d < 0 ? '−' : '+'}${Math.abs(d)}</b>`;

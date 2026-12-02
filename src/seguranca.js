@@ -1,14 +1,11 @@
-// Funções de segurança: senhas, tokens de sessão e limite de tentativas de login
 const crypto = require('node:crypto');
 
-/** Gera o hash da senha com scrypt e um "salt" aleatório (a senha nunca é salva em texto puro). */
 function gerarHashSenha(senha) {
   const salt = crypto.randomBytes(16).toString('hex');
   const hash = crypto.scryptSync(senha, salt, 64).toString('hex');
   return `${salt}:${hash}`;
 }
 
-/** Compara a senha digitada com o hash salvo, em tempo constante. */
 function conferirSenha(senha, senhaHash) {
   const [salt, hash] = String(senhaHash).split(':');
   if (!salt || !hash) return false;
@@ -21,7 +18,6 @@ function gerarToken() {
   return crypto.randomBytes(32).toString('hex');
 }
 
-// Bloqueia temporariamente um IP após várias senhas erradas seguidas
 const tentativas = new Map(); // ip -> { erros, bloqueadoAte }
 const MAX_ERROS = 5;
 const BLOQUEIO_MS = 10 * 60 * 1000;

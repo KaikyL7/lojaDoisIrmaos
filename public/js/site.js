@@ -1,7 +1,3 @@
-// =====================================================================
-//  Funções do site público: ícones, cartões de produto e lista de orçamento
-// =====================================================================
-
 // Ícones de linha (desenhados em SVG, sem biblioteca externa)
 const ICONES = {
   tijolo: '<path d="M3 5h18v14H3zM3 9.7h18M3 14.3h18M9 5v4.7M15 9.7v4.6M9 14.3V19"/>',
@@ -21,7 +17,6 @@ function icone(nome, tamanho = 20) {
     stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONES[nome] || ICONES.caixa}</svg>`;
 }
 
-/** Selo de disponibilidade do catálogo público (sem mostrar a quantidade exata). */
 function seloSituacao(situacao) {
   if (situacao === 'esgotado') return '<span class="selo selo-esgotado">Esgotado</span>';
   if (situacao === 'ultimas') return '<span class="selo selo-ultimas">Últimas unidades</span>';
@@ -38,7 +33,6 @@ function linkProduto(p) {
   return `/produto/${encodeURIComponent(p.codigo || p.id)}`;
 }
 
-/** Cartão de produto usado na página inicial, no catálogo e nos relacionados. */
 function cardProduto(p) {
   return `
     <a class="card-produto" href="${linkProduto(p)}">
@@ -59,9 +53,7 @@ function linkWhatsApp(mensagem) {
   return `https://wa.me/${LOJA.whatsapp}?text=${encodeURIComponent(mensagem)}`;
 }
 
-// ---------------------------------------------------------------------
 // Lista de orçamento do cliente (fica guardada só no navegador dele)
-// ---------------------------------------------------------------------
 const CHAVE_LISTA = 'dois-irmaos-lista';
 
 function lerLista() {
@@ -104,7 +96,6 @@ function atualizarContadorLista() {
   });
 }
 
-// Campo de busca do cabeçalho leva ao catálogo
 document.addEventListener('DOMContentLoaded', () => {
   atualizarContadorLista();
   document.querySelectorAll('[data-whatsapp]').forEach((a) => {
@@ -115,12 +106,8 @@ document.addEventListener('DOMContentLoaded', () => {
   if (campo && params.get('q') && location.pathname.startsWith('/catalogo')) campo.value = params.get('q');
 });
 
-// ---------------------------------------------------------------------
-// Antes de abrir o WhatsApp, o cliente informa nome e CPF.
-// O pedido fica registrado nos orçamentos do painel da loja.
-// ---------------------------------------------------------------------
+// Antes de abrir o WhatsApp o cliente informa nome e CPF, e o pedido fica registrado no painel.
 const CHAVE_NOME = 'dois-irmaos-nome';
-// formatarCpf, cpfValido e mascarar ficam em comum.js (usados também no painel)
 
 let janelaDados = null;
 

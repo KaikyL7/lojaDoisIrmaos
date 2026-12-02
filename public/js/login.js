@@ -1,4 +1,3 @@
-// Login de funcionários
 const form = document.getElementById('form-login');
 const caixaErro = document.getElementById('erro');
 
@@ -24,5 +23,4 @@ form.addEventListener('submit', async (e) => {
   }
 });
 
-// Se já estiver logado, vai direto para o painel
 api('/api/auth/eu').then(() => (location.href = '/painel/index.html')).catch(() => {});

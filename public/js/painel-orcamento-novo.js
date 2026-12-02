@@ -1,4 +1,3 @@
-// Montagem de orçamento com verificação de estoque em tempo real
 const campoBusca = document.getElementById('o-busca');
 const areaResultados = document.getElementById('resultados');
 const corpoItens = document.getElementById('itens');
@@ -98,7 +97,6 @@ campoBusca.addEventListener('input', () => {
   espera = setTimeout(desenharResultados, 150);
 });
 
-// CPF: xxx.xxx.xxx-xx · Telefone: (xx) xxxxx-xxxx — só números, no máximo 11
 mascarar(formOrc.elements.cliente_documento, formatarCpf);
 mascarar(formOrc.elements.cliente_telefone, formatarTelefone);
 
@@ -108,7 +106,6 @@ formOrc.addEventListener('submit', async (e) => {
   caixa.classList.add('oculto');
   const dados = dadosFormulario(formOrc);
 
-  // Telefone e CPF são obrigatórios e precisam estar completos
   let problema = '';
   const campoTel = formOrc.elements.cliente_telefone;
   const campoCpf = formOrc.elements.cliente_documento;
@@ -145,7 +142,6 @@ formOrc.addEventListener('submit', async (e) => {
   }
 });
 
-/** Preenche cliente e itens com o que o cliente pediu pelo site. */
 async function carregarPedido() {
   const aviso = document.getElementById('aviso-pedido');
   try {

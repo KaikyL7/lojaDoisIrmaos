@@ -1,5 +1,3 @@
-// Página inicial: categorias e produtos em destaque vindos do banco
-
 async function carregarCategorias() {
   const { categorias } = await api('/api/categorias');
   document.getElementById('categorias').innerHTML = categorias.map((c) => `

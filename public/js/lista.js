@@ -1,6 +1,3 @@
-// Lista de orçamento do cliente (guardada no navegador) enviada pelo WhatsApp.
-// Ao enviar, o cliente informa nome e CPF e o pedido fica registrado nos orçamentos da loja.
-
 function desenhar() {
   const lista = lerLista();
   document.getElementById('vazio').classList.toggle('oculto', lista.length > 0);

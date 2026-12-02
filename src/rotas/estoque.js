@@ -1,4 +1,3 @@
-// Rotas de movimentação de estoque: entradas, saídas, devoluções, conferência, histórico e resumo
 const express = require('express');
 const { consultar, consultarUm, transacao } = require('../db');
 const { ErroHttp, texto, inteiro, id } = require('../erros');
@@ -10,7 +9,6 @@ const rotas = express.Router();
 const TIPOS = ['entrada', 'saida', 'devolucao', 'ajuste'];
 const DATA_ISO = /^\d{4}-\d{2}-\d{2}$/;
 
-// Entrada (mercadoria recebida) e saída (venda/retirada): produto, quantidade, data e funcionário
 for (const tipo of ['entrada', 'saida']) {
   rotas.post(`/movimentacoes/${tipo}`, exigirLogin, async (req, res) => {
     const produtoId = id(req.body.produto_id, 'Produto');
@@ -26,7 +24,6 @@ for (const tipo of ['entrada', 'saida']) {
   });
 }
 
-// Histórico de movimentações com filtros
 rotas.get('/movimentacoes', exigirLogin, async (req, res) => {
   const q = req.query;
   const where = [];
@@ -52,9 +49,7 @@ rotas.get('/movimentacoes', exigirLogin, async (req, res) => {
   res.json({ movimentacoes });
 });
 
-// ---------------------------------------------------------------------
-// Devoluções: registradas como "pendentes" e só voltam ao estoque após aprovação
-// ---------------------------------------------------------------------
+// Devoluções ficam pendentes e só voltam ao estoque depois da aprovação do gerente
 rotas.post('/devolucoes', exigirLogin, async (req, res) => {
   const produtoId = id(req.body.produto_id, 'Produto');
   const qtd = inteiro(req.body.quantidade, 'quantidade', { min: 1 });
@@ -87,7 +82,6 @@ rotas.get('/devolucoes', exigirLogin, async (req, res) => {
   res.json({ devolucoes });
 });
 
-// Confirmação da condição da mercadoria (somente gerente)
 rotas.post('/devolucoes/:id/avaliar', exigirGerente, async (req, res) => {
   const devolucaoId = id(req.params.id, 'Devolução');
   const aprovar = req.body.aprovar === true;
@@ -116,10 +110,7 @@ rotas.post('/devolucoes/:id/avaliar', exigirGerente, async (req, res) => {
   res.json({ ok: true, movimentacao: r });
 });
 
-// ---------------------------------------------------------------------
-// Conferência de estoque (físico x sistema) — somente gerente.
-// Cada divergência vira um "ajuste" com quantidade anterior, corrigida e justificativa.
-// ---------------------------------------------------------------------
+// Conferência: cada divergência vira um ajuste com o saldo anterior, o contado e a justificativa
 rotas.post('/conferencia', exigirGerente, async (req, res) => {
   const itens = Array.isArray(req.body.itens) ? req.body.itens : [];
   if (itens.length === 0) throw new ErroHttp(400, 'Informe a quantidade contada de pelo menos um produto.');
@@ -150,9 +141,6 @@ rotas.post('/conferencia', exigirGerente, async (req, res) => {
   res.json(resultado);
 });
 
-// ---------------------------------------------------------------------
-// Resumo da tela inicial do painel
-// ---------------------------------------------------------------------
 rotas.get('/resumo', exigirLogin, async (req, res) => {
   const totais = await consultarUm(
     `SELECT COUNT(*)::int AS produtos,
@@ -174,7 +162,7 @@ rotas.get('/resumo', exigirLogin, async (req, res) => {
        FROM movimentacoes m JOIN produtos p ON p.id = m.produto_id JOIN usuarios u ON u.id = m.usuario_id
       ORDER BY m.id DESC LIMIT 8`
   );
-  // Unidades que entraram e saíram por dia nos últimos 14 dias (gráfico do painel)
+  // Entradas e saídas por dia nos últimos 14 dias (gráfico do painel)
   const porDia = await consultar(
     `SELECT to_char(d.dia, 'YYYY-MM-DD') AS dia,
             COALESCE(SUM(m.quantidade) FILTER (WHERE m.tipo IN ('entrada', 'devolucao')), 0)::int AS entradas,

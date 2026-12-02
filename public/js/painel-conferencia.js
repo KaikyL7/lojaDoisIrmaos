@@ -1,4 +1,3 @@
-// Conferência de estoque (físico x sistema) — somente gerente
 const lista = document.getElementById('lista');
 let produtos = [];
 const contagens = new Map(); // produto_id -> { contado, justificativa }
@@ -77,5 +76,5 @@ iniciarPainel({ somenteGerente: true }).then(async () => {
   const { categorias } = await api('/api/categorias');
   document.getElementById('c-categoria').innerHTML += categorias.map((c) => `<option value="${c.id}">${esc(c.nome)}</option>`).join('');
   await carregar();
-  ouvirTempoReal(['estoque'], carregar); // saldos sempre atualizados durante a contagem
+  ouvirTempoReal(['estoque'], carregar);
 }).catch(() => {});

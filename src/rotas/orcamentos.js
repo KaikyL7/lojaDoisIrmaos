@@ -1,4 +1,3 @@
-// Rotas de orçamentos: emissão, validade, renovação, conversão em venda e cancelamento
 const express = require('express');
 const { consultar, consultarUm, transacao } = require('../db');
 const { ErroHttp, texto, inteiro, id, cpf, telefone, formatarCpf, formatarTelefone } = require('../erros');
@@ -14,18 +13,14 @@ const SITUACOES = ['emitido', 'expirado', 'convertido', 'cancelado', 'renovado']
 const SITUACAO = `CASE WHEN o.status = 'emitido' AND o.data_validade < current_date
                        THEN 'expirado' ELSE o.status END`;
 
-/**
- * Confere produtos e quantidades contra o estoque atual e calcula os valores
- * com os preços vigentes. Se algum item estiver esgotado ou sem saldo suficiente,
- * o orçamento NÃO é confirmado e o funcionário recebe a lista de problemas.
- */
+// Confere estoque e preço atual de cada item. Se algum não puder ser atendido,
+// lança 409 com a lista de problemas e o orçamento não é gravado.
 async function montarItens(cliente, itensPedidos) {
   if (!Array.isArray(itensPedidos) || itensPedidos.length === 0) {
     throw new ErroHttp(400, 'Adicione pelo menos um produto ao orçamento.');
   }
   if (itensPedidos.length > 200) throw new ErroHttp(400, 'Itens demais em um único orçamento.');
 
-  // Junta itens repetidos do mesmo produto
   const somados = new Map();
   for (const item of itensPedidos) {
     const produtoId = id(item.produto_id, 'Produto');
@@ -100,7 +95,6 @@ async function buscarOrcamento(orcamentoId) {
   return o;
 }
 
-// ---------------------------------------------------------------------
 rotas.get('/orcamentos', exigirLogin, async (req, res) => {
   const where = [];
   const params = [];
@@ -113,7 +107,7 @@ rotas.get('/orcamentos', exigirLogin, async (req, res) => {
     const numeros = termo.replace(/\D/g, '');
     params.push(`%${termo}%`, termo.replace('#', ''), numeros ? `%${numeros}%` : '');
     const n = params.length;
-    // CPF/CNPJ é buscado só pelos números (com ou sem pontos e traço)
+    // CPF é buscado só pelos números, com ou sem pontuação
     where.push(`(o.cliente_nome ILIKE $${n - 2} OR o.cliente_telefone ILIKE $${n - 2} OR o.id::text = $${n - 1}
                  OR ($${n} <> '' AND regexp_replace(o.cliente_documento, '[^0-9]', '', 'g') LIKE $${n}))`);
   }
@@ -147,7 +141,6 @@ rotas.post('/orcamentos', exigirLogin, async (req, res) => {
   const b = req.body;
   const dadosCliente = {
     nome: texto(b.cliente_nome, 'nome do cliente', { obrigatorio: true, max: 120 }),
-    // Gravados sempre no mesmo formato: (xx) xxxxx-xxxx e xxx.xxx.xxx-xx
     telefone: formatarTelefone(telefone(b.cliente_telefone, { obrigatorio: true })),
     documento: formatarCpf(cpf(b.cliente_documento, { obrigatorio: true })),
     observacoes: texto(b.observacoes, 'observações', { max: 500 }),

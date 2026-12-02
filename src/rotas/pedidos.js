@@ -1,4 +1,3 @@
-// Pedidos de orçamento enviados pelo site (lista do cliente + nome e CPF)
 const express = require('express');
 const { consultar, consultarUm, transacao } = require('../db');
 const { ErroHttp, texto, inteiro, id, cpf: validarCpf } = require('../erros');
@@ -23,9 +22,6 @@ function limitarEnvios(ip) {
   if (envios.size > 5000) envios.clear(); // não deixa o mapa crescer sem limite
 }
 
-// ---------------------------------------------------------------------
-// Público: o cliente registra o pedido antes de abrir o WhatsApp
-// ---------------------------------------------------------------------
 rotas.post('/pedidos-site', async (req, res) => {
   const b = req.body || {};
   const nome = texto(b.nome, 'nome', { obrigatorio: true, max: 120 });
@@ -68,9 +64,6 @@ rotas.post('/pedidos-site', async (req, res) => {
   res.status(201).json(pedido);
 });
 
-// ---------------------------------------------------------------------
-// Painel: funcionários veem e atendem os pedidos
-// ---------------------------------------------------------------------
 const CONSULTA_PEDIDOS = `
   SELECT pe.id, pe.cliente_nome, pe.cliente_cpf, pe.data, pe.status, pe.data_atendimento, pe.orcamento_id,
          u.nome AS atendido_por,
@@ -86,12 +79,6 @@ rotas.get('/pedidos-site', exigirLogin, async (req, res) => {
   if (['novo', 'atendido'].includes(req.query.status)) {
     params.push(req.query.status);
     where.push(`pe.status = $${params.length}`);
-  }
-  if (req.query.q) {
-    const termo = String(req.query.q).slice(0, 80);
-    params.push(`%${termo}%`, termo.replace(/\D/g, '') || '-', termo.replace('#', ''));
-    const n = params.length;
-    where.push(`(pe.cliente_nome ILIKE $${n - 2} OR pe.cliente_cpf LIKE '%' || $${n - 1} || '%' OR pe.id::text = $${n})`);
   }
   const pedidos = await consultar(
     `${CONSULTA_PEDIDOS} ${where.length ? 'WHERE ' + where.join(' AND ') : ''} ORDER BY pe.id DESC LIMIT 300`,

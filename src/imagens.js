@@ -1,5 +1,4 @@
-// Fotos de produto enviadas pelo painel (PNG, JPG ou WEBP, até 2 MB).
-// São guardadas na tabela "imagens" do banco e servidas em /imagens/<id>.
+// As fotos enviadas pelo painel ficam na tabela "imagens" e são servidas em /imagens/<id>.
 const { ErroHttp } = require('./erros');
 
 const TAMANHO_MAX = 2 * 1024 * 1024;
@@ -13,7 +12,6 @@ function detectarTipo(buf) {
   return null;
 }
 
-/** Valida uma imagem em "data URL" (base64) e devolve { tipo, dados }. */
 function lerImagemEnviada(dataUrl) {
   const m = /^data:image\/(png|jpeg|jpg|webp);base64,([A-Za-z0-9+/=]+)$/.exec(String(dataUrl || ''));
   if (!m) throw new ErroHttp(400, 'Imagem inválida. Use um arquivo PNG, JPG ou WEBP.');
@@ -24,10 +22,6 @@ function lerImagemEnviada(dataUrl) {
   return { tipo: TIPOS[tipo], dados };
 }
 
-/**
- * Decide a imagem do produto: a foto enviada agora (gravada no banco)
- * ou, na edição, a imagem que o produto já tem. Chamar dentro da transação.
- */
 async function resolverImagem(cliente, body, imagemAtual, usuarioId) {
   if (body.imagem_upload) {
     const { tipo, dados } = lerImagemEnviada(body.imagem_upload);
@@ -41,4 +35,4 @@ async function resolverImagem(cliente, body, imagemAtual, usuarioId) {
   throw new ErroHttp(400, 'Todo produto precisa ter uma foto. Envie uma imagem PNG, JPG ou WEBP de até 2 MB.');
 }
 
-module.exports = { lerImagemEnviada, resolverImagem };
+module.exports = { resolverImagem };

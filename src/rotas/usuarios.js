@@ -1,4 +1,3 @@
-// Cadastro de funcionários (somente gerente)
 const express = require('express');
 const { consultar, consultarUm } = require('../db');
 const { ErroHttp, texto, id } = require('../erros');

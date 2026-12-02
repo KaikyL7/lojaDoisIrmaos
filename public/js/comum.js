@@ -1,7 +1,3 @@
-// =====================================================================
-//  Funções compartilhadas por todas as páginas
-// =====================================================================
-
 // Dados da loja (altere aqui e o site inteiro é atualizado)
 const LOJA = {
   nome: 'Loja Dois Irmãos – Casa & Obra',
@@ -12,7 +8,7 @@ const LOJA = {
   horarios: ['Segunda a sexta: 07:00 às 18:00', 'Sábado: 07:00 às 12:00', 'Domingo: fechado'],
 };
 
-/** Escapa texto antes de colocar em HTML (evita XSS). */
+// Usar sempre ao montar HTML com dados (evita XSS)
 function esc(valor) {
   return String(valor ?? '')
     .replace(/&/g, '&amp;')
@@ -45,7 +41,6 @@ function data(valor) {
   return a && m && dia ? `${dia}/${m}/${a}` : '';
 }
 
-/** Chamada à API do servidor. Lança erro com a mensagem vinda do back-end. */
 async function api(caminho, { metodo = 'GET', dados } = {}) {
   const opcoes = { method: metodo, headers: {} };
   if (dados !== undefined) {
@@ -67,7 +62,6 @@ async function api(caminho, { metodo = 'GET', dados } = {}) {
   return json;
 }
 
-/** Mensagem rápida no canto da tela. */
 function toast(mensagem, tipo = '') {
   let area = document.getElementById('toasts');
   if (!area) {
@@ -83,7 +77,6 @@ function toast(mensagem, tipo = '') {
   setTimeout(() => t.remove(), 4500);
 }
 
-/** Mostra um erro dentro de um elemento (com a lista de detalhes, se houver). */
 function mostrarErro(elemento, erro) {
   let html = `<strong>${esc(erro.message)}</strong>`;
   if (Array.isArray(erro.detalhes) && erro.detalhes.length) {
@@ -94,14 +87,13 @@ function mostrarErro(elemento, erro) {
   elemento.classList.remove('oculto');
 }
 
-/** Selo de situação do estoque. */
 function seloEstoque(p) {
   if (p.quantidade === 0) return '<span class="selo selo-esgotado">Esgotado</span>';
   if (p.quantidade <= p.estoque_minimo) return '<span class="selo selo-baixo">Estoque baixo</span>';
   return '<span class="selo selo-ok">Disponível</span>';
 }
 
-/** Converte o texto "Chave: valor" (uma por linha) em tabela. */
+// Especificações vêm como "Chave: valor", uma por linha
 function tabelaEspecificacoes(texto) {
   const linhas = String(texto || '').split('\n').map((l) => l.trim()).filter(Boolean);
   if (!linhas.length) return '<p class="ajuda">Sem especificações cadastradas.</p>';
@@ -113,14 +105,8 @@ function tabelaEspecificacoes(texto) {
   }).join('') + '</tbody></table>';
 }
 
-/**
- * Tempo real: escuta os avisos do servidor (Server-Sent Events)
- * e chama "aoMudar" sempre que o estoque for alterado.
- */
-//
-// Cada aba usa UMA única conexão (o navegador só permite 6 conexões abertas por site;
-// com uma conexão por ouvinte, poucas abas abertas já travavam o site inteiro).
-// Abas em segundo plano fecham a conexão e, ao voltar, reconectam e recarregam os dados.
+// Tempo real (Server-Sent Events). Cada aba usa uma única conexão, porque o navegador só
+// permite 6 por site. Abas em segundo plano fecham a conexão e recarregam ao voltar.
 const tempoReal = { fonte: null, ouvintes: [] };
 
 function ligarOuvinte(fonte, ouvinte) {
@@ -162,7 +148,6 @@ function ouvirTempoReal(eventos, aoMudar) {
   else conectarTempoReal();
 }
 
-/** Preenche elementos marcados com data-loja="campo" com os dados da loja. */
 function preencherDadosLoja() {
   document.querySelectorAll('[data-loja]').forEach((el) => {
     const campo = el.dataset.loja;
@@ -180,9 +165,6 @@ function preencherDadosLoja() {
 
 document.addEventListener('DOMContentLoaded', preencherDadosLoja);
 
-// ---------------------------------------------------------------------
-// CPF e telefone: só números, com máscara enquanto digita
-// ---------------------------------------------------------------------
 const soNumeros = (valor) => String(valor ?? '').replace(/\D/g, '');
 
 /** "52998224725" → "529.982.247-25" (aceita digitação parcial; no máximo 11 números) */
@@ -203,7 +185,6 @@ function formatarTelefone(valor) {
   return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
 }
 
-/** Confere os dígitos verificadores do CPF. */
 function cpfValido(valor) {
   const cpf = soNumeros(valor);
   if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
@@ -215,12 +196,11 @@ function cpfValido(valor) {
   return true;
 }
 
-/** Aplica a máscara no campo a cada digitação (e também ao colar um valor). */
 function mascarar(campo, formatar) {
   campo.addEventListener('input', () => { campo.value = formatar(campo.value); });
 }
 
-/** Botão de olho nos campos de senha: mostra/esconde o que está sendo digitado. */
+// Botão de olho nos campos de senha
 const OLHO_ABERTO = '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
 const OLHO_FECHADO = '<path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-2.4 3.3M6.6 6.6A17.4 17.4 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/>';
 

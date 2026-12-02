@@ -1,5 +1,3 @@
-// Erros com código HTTP e validação dos dados recebidos
-
 class ErroHttp extends Error {
   constructor(status, mensagem, detalhes) {
     super(mensagem);
@@ -36,10 +34,6 @@ function dinheiroEmCentavos(valor, campo) {
 
 const soNumeros = (valor) => String(valor ?? '').replace(/\D/g, '');
 
-/**
- * CPF com 11 números e dígitos verificadores corretos.
- * Devolve só os números ('' quando vazio e opcional).
- */
 function cpf(valor, { obrigatorio = false } = {}) {
   const n = soNumeros(valor);
   if (!n) {
@@ -58,7 +52,6 @@ function cpf(valor, { obrigatorio = false } = {}) {
   return n;
 }
 
-/** Telefone com DDD + 9 dígitos (11 números). Devolve só os números ('' quando vazio e opcional). */
 function telefone(valor, { obrigatorio = false } = {}) {
   let n = soNumeros(valor);
   if (n.length === 13 && n.startsWith('55')) n = n.slice(2); // com o código do país (+55)
@@ -72,15 +65,14 @@ function telefone(valor, { obrigatorio = false } = {}) {
 const formatarCpf = (n) => (n ? n.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4') : '');
 const formatarTelefone = (n) => (n ? n.replace(/^(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3') : '');
 
-/** Identificador numérico vindo da URL ou do corpo. */
 function id(valor, campo = 'id') {
   const n = Number(valor);
   if (!Number.isInteger(n) || n <= 0 || n > 2_147_483_647) throw new ErroHttp(400, `${campo} inválido.`);
   return n;
 }
 
-/** Tratamento central de erros do Express. */
-function tratarErros(erro, req, res, next) { // eslint-disable-line no-unused-vars
+// O Express só trata como tratador de erros a função com 4 parâmetros
+function tratarErros(erro, req, res, next) {
   if (erro instanceof ErroHttp) {
     return res.status(erro.status).json({ erro: erro.message, detalhes: erro.detalhes });
   }

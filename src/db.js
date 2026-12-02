@@ -1,4 +1,3 @@
-// Conexão com o PostgreSQL (pacote "pg")
 const { Pool, types } = require('pg');
 
 if (!process.env.DATABASE_URL) {
@@ -30,7 +29,6 @@ pool.on('error', (erro) => {
   console.error('Erro inesperado na conexão com o banco:', erro.message);
 });
 
-/** Executa uma consulta parametrizada (os valores nunca são colados no SQL). */
 async function consultar(sql, parametros = []) {
   const resultado = await pool.query(sql, parametros);
   return resultado.rows;
@@ -41,11 +39,7 @@ async function consultarUm(sql, parametros = []) {
   return linhas[0] || null;
 }
 
-/**
- * Executa várias operações como uma única transação:
- * ou tudo é gravado, ou nada é gravado (confiabilidade do estoque).
- * A função recebe um "cliente" exclusivo, que deve ser usado em todas as consultas.
- */
+// Tudo ou nada: use o "cliente" recebido em todas as consultas da transação.
 async function transacao(fn) {
   const cliente = await pool.connect();
   try {

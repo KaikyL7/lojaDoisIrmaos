@@ -1,6 +1,3 @@
-// Tela inicial do painel: indicadores, alertas de reposição e últimas movimentações
-
-/** Gráfico de barras (SVG) com as unidades que entraram e saíram por dia. */
 function desenharGrafico(porDia) {
   const L = 720, A = 220, esq = 40, base = 190, topo = 16;
   const maximo = Math.max(1, ...porDia.flatMap((d) => [d.entradas, d.saidas]));

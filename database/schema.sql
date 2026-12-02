@@ -1,4 +1,3 @@
--- =====================================================================
 --  Loja Dois Irmãos – Casa & Obra
 --  Modelo do banco de dados (PostgreSQL 14 ou mais recente)
 --
@@ -6,9 +5,8 @@
 --  ou no SQL Editor do Neon). Pode ser executado mais de uma vez.
 --  Valores em dinheiro ficam em CENTAVOS (inteiro) para evitar
 --  erros de arredondamento.
--- =====================================================================
 
--- Funcionários que acessam o sistema ------------------------------------
+-- Funcionários que acessam o sistema
 CREATE TABLE IF NOT EXISTS usuarios (
     id          INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nome        VARCHAR(100) NOT NULL,
@@ -19,7 +17,7 @@ CREATE TABLE IF NOT EXISTS usuarios (
     criado_em   TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
 
--- Sessões de login (credenciais individuais) ----------------------------
+-- Sessões de login (credenciais individuais)
 CREATE TABLE IF NOT EXISTS sessoes (
     token       CHAR(64)    PRIMARY KEY,
     usuario_id  INTEGER     NOT NULL REFERENCES usuarios(id) ON DELETE CASCADE,
@@ -27,7 +25,7 @@ CREATE TABLE IF NOT EXISTS sessoes (
     expira_em   TIMESTAMPTZ NOT NULL
 );
 
--- Fotos enviadas pelo painel -------------------------------------------
+-- Fotos enviadas pelo painel
 --   Ficam no próprio banco: na hospedagem gratuita, arquivos gravados no
 --   servidor se perdem quando ele reinicia.
 CREATE TABLE IF NOT EXISTS imagens (
@@ -39,7 +37,7 @@ CREATE TABLE IF NOT EXISTS imagens (
     criado_em    TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Categorias do catálogo ------------------------------------------------
+-- Categorias do catálogo
 CREATE TABLE IF NOT EXISTS categorias (
     id         INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     nome       VARCHAR(60) NOT NULL UNIQUE,
@@ -48,7 +46,7 @@ CREATE TABLE IF NOT EXISTS categorias (
     ordem      INTEGER     NOT NULL DEFAULT 0
 );
 
--- Produtos do estoque ---------------------------------------------------
+-- Produtos do estoque
 --   Obrigatórios (regra de negócio): nome, preço, imagem e quantidade.
 --   Opcionais: código, descrição, especificações técnicas e unidade.
 CREATE TABLE IF NOT EXISTS produtos (
@@ -70,7 +68,7 @@ CREATE TABLE IF NOT EXISTS produtos (
     atualizado_em     TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
 
--- Devoluções: só retornam ao estoque após aprovação ---------------------
+-- Devoluções: só retornam ao estoque após aprovação
 CREATE TABLE IF NOT EXISTS devolucoes (
     id               INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     produto_id       INTEGER      NOT NULL REFERENCES produtos(id),
@@ -85,7 +83,7 @@ CREATE TABLE IF NOT EXISTS devolucoes (
     parecer          VARCHAR(300)                       -- condição da mercadoria
 );
 
--- Orçamentos ------------------------------------------------------------
+-- Orçamentos
 --   "expirado" não é gravado: é calculado comparando data_validade com hoje.
 CREATE TABLE IF NOT EXISTS orcamentos (
     id                 INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
@@ -102,7 +100,7 @@ CREATE TABLE IF NOT EXISTS orcamentos (
     renovado_de        INTEGER      REFERENCES orcamentos(id)
 );
 
--- Itens do orçamento: o preço fica congelado no momento da emissão -------
+-- Itens do orçamento: o preço fica congelado no momento da emissão
 CREATE TABLE IF NOT EXISTS orcamento_itens (
     id                       INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     orcamento_id             INTEGER      NOT NULL REFERENCES orcamentos(id) ON DELETE CASCADE,
@@ -115,7 +113,7 @@ CREATE TABLE IF NOT EXISTS orcamento_itens (
     subtotal_centavos        INTEGER      NOT NULL CHECK (subtotal_centavos >= 0)
 );
 
--- Pedidos de orçamento feitos pelo site ---------------------------------
+-- Pedidos de orçamento feitos pelo site
 --   O cliente informa nome e CPF antes de enviar a lista pelo WhatsApp.
 --   O pedido fica registrado para os funcionários atenderem no painel.
 CREATE TABLE IF NOT EXISTS pedidos_site (
@@ -139,7 +137,7 @@ CREATE TABLE IF NOT EXISTS pedido_site_itens (
     quantidade      INTEGER      NOT NULL CHECK (quantidade > 0)
 );
 
--- Histórico de movimentações (rastreabilidade) --------------------------
+-- Histórico de movimentações (rastreabilidade)
 --   entrada   = mercadoria recebida
 --   saida     = venda / retirada efetiva
 --   devolucao = devolução aprovada que voltou ao estoque
@@ -158,7 +156,7 @@ CREATE TABLE IF NOT EXISTS movimentacoes (
     data             TIMESTAMPTZ  NOT NULL DEFAULT now()
 );
 
--- Histórico de alteração de preços --------------------------------------
+-- Histórico de alteração de preços
 CREATE TABLE IF NOT EXISTS historico_precos (
     id               INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     produto_id       INTEGER     NOT NULL REFERENCES produtos(id),
@@ -168,7 +166,7 @@ CREATE TABLE IF NOT EXISTS historico_precos (
     data             TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
--- Índices das consultas mais usadas -------------------------------------
+-- Índices das consultas mais usadas
 CREATE INDEX IF NOT EXISTS idx_mov_produto      ON movimentacoes (produto_id);
 CREATE INDEX IF NOT EXISTS idx_mov_data         ON movimentacoes (data DESC);
 CREATE INDEX IF NOT EXISTS idx_itens_orcamento  ON orcamento_itens (orcamento_id);
@@ -179,10 +177,8 @@ CREATE INDEX IF NOT EXISTS idx_sessoes_expira   ON sessoes (expira_em);
 CREATE INDEX IF NOT EXISTS idx_pedidos_status   ON pedidos_site (status);
 CREATE INDEX IF NOT EXISTS idx_itens_pedido     ON pedido_site_itens (pedido_id);
 
--- =====================================================================
 --  Tempo real: o próprio banco avisa quando o estoque muda (LISTEN/NOTIFY).
 --  O servidor escuta o canal "estoque" e repassa o aviso para as telas.
--- =====================================================================
 CREATE OR REPLACE FUNCTION avisar_estoque() RETURNS trigger AS $$
 BEGIN
     PERFORM pg_notify('estoque', json_build_object(

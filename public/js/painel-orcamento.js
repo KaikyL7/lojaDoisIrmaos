@@ -1,4 +1,3 @@
-// Visualização, impressão, renovação, venda e cancelamento de um orçamento
 const id = Number(new URLSearchParams(location.search).get('id'));
 const areaAcoes = document.getElementById('acoes');
 const caixaAviso = document.getElementById('aviso');

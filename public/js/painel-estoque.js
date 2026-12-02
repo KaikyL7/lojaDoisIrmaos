@@ -1,4 +1,3 @@
-// Produtos e estoque: consulta em tempo real, detalhes, cadastro e edição
 const lista = document.getElementById('lista');
 const filtros = document.getElementById('filtros');
 const janelaDetalhes = ligarJanela(document.getElementById('janela-detalhes'));
@@ -42,9 +41,6 @@ async function carregarProdutos(mudou) {
   }).join('') : '<tr><td colspan="7" class="vazio">Nenhum produto encontrado.</td></tr>';
 }
 
-// ---------------------------------------------------------------------
-// Detalhes
-// ---------------------------------------------------------------------
 async function abrirDetalhes(id) {
   const { produto: p, movimentacoes, precos } = await api('/api/produtos/' + id);
   document.getElementById('det-titulo').textContent = p.nome;
@@ -86,10 +82,6 @@ async function abrirDetalhes(id) {
   janelaDetalhes.showModal();
 }
 
-// ---------------------------------------------------------------------
-// Cadastro / edição (gerente)
-// ---------------------------------------------------------------------
-/** Mostra a foto escolhida (ou o aviso "Nenhuma foto enviada"). */
 function definirPrevia(src) {
   const previa = document.getElementById('previa');
   previa.hidden = !src;
@@ -189,9 +181,6 @@ document.getElementById('btn-ativo').addEventListener('click', async () => {
   }
 });
 
-// ---------------------------------------------------------------------
-// Eventos gerais
-// ---------------------------------------------------------------------
 lista.addEventListener('click', (e) => {
   const det = e.target.closest('[data-detalhes]');
   const edt = e.target.closest('[data-editar]');

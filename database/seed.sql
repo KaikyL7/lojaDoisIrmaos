@@ -1,7 +1,5 @@
--- =====================================================================
 --  Dados de exemplo (executado por "npm run setup" só com o banco vazio)
 --  Usuários de teste:  gerente / gerente123   ·   atendente / atendente123
--- =====================================================================
 
 INSERT INTO usuarios (nome, login, senha_hash, perfil) VALUES
   ('Gerente da Loja', 'gerente',

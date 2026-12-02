@@ -1,6 +1,4 @@
-/* =====================================================================
-   Painel interno dos funcionários (estoque e orçamentos)
-   ===================================================================== */
+/* Painel dos funcionários */
 
 body.painel { background: var(--fundo-2); }
 
@@ -10,7 +8,7 @@ body.painel { background: var(--fundo-2); }
   min-height: 100vh;
 }
 
-/* ---------- Menu lateral ---------- */
+/* Menu lateral */
 .menu-lateral {
   background: var(--grafite);
   color: #d9d6d0;
@@ -72,7 +70,7 @@ body.painel { background: var(--fundo-2); }
 
 .barra-movel { display: none; }
 
-/* ---------- Conteúdo ---------- */
+/* Conteúdo */
 .conteudo {
   padding: 1.75rem clamp(1rem, 3vw, 2.25rem) 3rem;
   min-width: 0;
@@ -142,7 +140,7 @@ a.indicador:hover { box-shadow: var(--sombra); }
 .cartao-topo { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 0.75rem; }
 .cartao-topo h2 { margin: 0; }
 
-/* ---------- Filtros ---------- */
+/* Filtros */
 .filtros {
   display: flex;
   gap: 0.6rem;
@@ -153,7 +151,7 @@ a.indicador:hover { box-shadow: var(--sombra); }
 .filtros .campo { margin: 0; flex: 1 1 160px; }
 .filtros .campo-busca { flex: 3 1 260px; }
 
-/* ---------- Tabelas ---------- */
+/* Tabelas */
 .tabela-rolagem {
   overflow-x: auto;
   background: var(--branco);
@@ -246,7 +244,7 @@ table.tabela {
   font-weight: 700;
   text-align: center;
 }
-/* Rádio invisível: sem a largura de 100% dos inputs, senão ele passa da tela e cria rolagem lateral */
+/* Sem a largura de 100% dos inputs, senão o rádio passa da tela e cria rolagem lateral */
 .escolha-tipo input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
 .escolha-tipo label:has(input:checked) { border-color: var(--grafite); background: var(--grafite); color: #fff; }
 .escolha-tipo label:has(input:focus-visible) { outline: 3px solid rgba(201, 162, 39, 0.45); }
@@ -315,7 +313,7 @@ table.tabela {
 .diferenca-pos { color: var(--verde); font-weight: 800; }
 .diferenca-neg { color: var(--vermelho); font-weight: 800; }
 
-/* ---------- Documento de orçamento (tela e impressão) ---------- */
+/* Documento de orçamento (tela e impressão) */
 .documento {
   background: var(--branco);
   border: 1px solid var(--borda);
@@ -347,7 +345,7 @@ table.tabela {
 .documento .observacao-final { font-size: 0.85rem; color: var(--texto-suave); margin-top: 1.5rem; }
 .documento .tabela-rolagem { border-radius: 8px; }
 
-/* ---------- Responsivo ---------- */
+/* Responsivo */
 @media (max-width: 1000px) {
   .duas-colunas,
   .coluna-larga { grid-template-columns: 1fr; }
@@ -382,7 +380,7 @@ table.tabela {
   .documento-topo .dados-loja { text-align: left; }
 }
 
-/* ---------- Impressão do orçamento ---------- */
+/* Impressão do orçamento */
 @media print {
   body.painel { background: #fff; }
   .menu-lateral,
@@ -404,8 +402,6 @@ table.tabela {
 @media (max-width: 1000px) {
   .cartao-form { order: -1; }
 }
-.colunas-orcamento { grid-template-columns: 1fr 1.4fr; align-items: start; }
-@media (max-width: 1000px) { .colunas-orcamento { grid-template-columns: 1fr; } }
 
 /* Gráfico do painel inicial */
 .grafico-cartao { margin-bottom: 1.25rem; }
@@ -427,11 +423,10 @@ table.tabela {
 .pedidos-site { margin-bottom: 1.25rem; border-color: var(--ouro); }
 .pedidos-site > .ajuda { margin: 0 0 0.75rem; }
 
-/* Colunas do grid não podem ficar mais largas que a tela por causa de uma tabela
-   (a tabela rola dentro do próprio quadro, sem empurrar a página para os lados) */
+/* Sem isto, uma tabela larga empurra a coluna do grid para fora da tela */
 .duas-colunas > *, .coluna-larga > * { min-width: 0; }
 
-/* Entradas e saídas: formulário em uma faixa acima do histórico */
+/* Entradas e saídas */
 .cartao-mov { margin-bottom: 1.25rem; }
 .linha-mov {
   display: grid;

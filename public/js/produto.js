@@ -1,4 +1,3 @@
-// Página do produto: /produto/<código>
 const ref = decodeURIComponent(location.pathname.split('/').pop() || '');
 const campoQtd = document.getElementById('qtd');
 let produto = null;
@@ -101,7 +100,6 @@ async function carregar() {
   }
 }
 
-// Antes de abrir o WhatsApp, pede nome e CPF (o pedido fica registrado na loja)
 document.getElementById('p-whatsapp').addEventListener('click', (e) => {
   if (!produto) return;
   e.preventDefault();
@@ -123,4 +121,4 @@ document.getElementById('p-lista').addEventListener('click', () => {
 });
 
 carregar();
-ouvirTempoReal(['estoque'], carregar); // disponibilidade em tempo real
+ouvirTempoReal(['estoque'], carregar);
