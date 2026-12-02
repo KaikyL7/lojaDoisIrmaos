@@ -1,7 +1,7 @@
 // Rotas de orçamentos: emissão, validade, renovação, conversão em venda e cancelamento
 const express = require('express');
 const { consultar, consultarUm, transacao } = require('../db');
-const { ErroHttp, texto, inteiro, id } = require('../erros');
+const { ErroHttp, texto, inteiro, id, cpf, telefone, formatarCpf, formatarTelefone } = require('../erros');
 const { exigirLogin } = require('../autenticacao');
 const { movimentar } = require('../estoque');
 const { avisar } = require('../tempo-real');
@@ -147,8 +147,9 @@ rotas.post('/orcamentos', exigirLogin, async (req, res) => {
   const b = req.body;
   const dadosCliente = {
     nome: texto(b.cliente_nome, 'nome do cliente', { obrigatorio: true, max: 120 }),
-    telefone: texto(b.cliente_telefone, 'telefone', { max: 30 }),
-    documento: texto(b.cliente_documento, 'CPF/CNPJ', { max: 30 }),
+    // Gravados sempre no mesmo formato: (xx) xxxxx-xxxx e xxx.xxx.xxx-xx
+    telefone: formatarTelefone(telefone(b.cliente_telefone, { obrigatorio: true })),
+    documento: formatarCpf(cpf(b.cliente_documento, { obrigatorio: true })),
     observacoes: texto(b.observacoes, 'observações', { max: 500 }),
   };
   const validadeDias = inteiro(b.validade_dias ?? VALIDADE_PADRAO_DIAS, 'validade (dias)', { min: 1, max: 30 });

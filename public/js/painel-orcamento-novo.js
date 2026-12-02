@@ -98,11 +98,37 @@ campoBusca.addEventListener('input', () => {
   espera = setTimeout(desenharResultados, 150);
 });
 
+// CPF: xxx.xxx.xxx-xx · Telefone: (xx) xxxxx-xxxx — só números, no máximo 11
+mascarar(formOrc.elements.cliente_documento, formatarCpf);
+mascarar(formOrc.elements.cliente_telefone, formatarTelefone);
+
 formOrc.addEventListener('submit', async (e) => {
   e.preventDefault();
   const caixa = document.getElementById('orc-erro');
   caixa.classList.add('oculto');
   const dados = dadosFormulario(formOrc);
+
+  // Telefone e CPF são obrigatórios e precisam estar completos
+  let problema = '';
+  const campoTel = formOrc.elements.cliente_telefone;
+  const campoCpf = formOrc.elements.cliente_documento;
+  if (!soNumeros(campoTel.value)) {
+    problema = 'Informe o telefone / WhatsApp do cliente.';
+    campoTel.focus();
+  } else if (soNumeros(campoTel.value).length !== 11) {
+    problema = 'Telefone incompleto: informe DDD + 9 dígitos, no formato (xx) xxxxx-xxxx.';
+    campoTel.focus();
+  } else if (!soNumeros(campoCpf.value)) {
+    problema = 'Informe o CPF do cliente.';
+    campoCpf.focus();
+  } else if (!cpfValido(campoCpf.value)) {
+    problema = soNumeros(campoCpf.value).length !== 11
+      ? 'CPF incompleto: informe os 11 números, no formato xxx.xxx.xxx-xx.'
+      : 'CPF inválido. Confira os números digitados.';
+    campoCpf.focus();
+  }
+  if (problema) return mostrarErro(caixa, new Error(problema));
+
   dados.itens = [...itens.entries()].map(([produto_id, quantidade]) => ({ produto_id, quantidade }));
   if (pedidoId) dados.pedido_id = pedidoId;
   const botao = document.getElementById('btn-emitir');
@@ -130,7 +156,7 @@ async function carregarPedido() {
       return;
     }
     formOrc.cliente_nome.value = pedido.cliente_nome;
-    formOrc.cliente_documento.value = pedido.cliente_cpf.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4');
+    formOrc.elements.cliente_documento.value = formatarCpf(pedido.cliente_cpf);
     const foraDoEstoque = [];
     for (const i of pedido.itens) {
       const p = produto(i.produto_id);

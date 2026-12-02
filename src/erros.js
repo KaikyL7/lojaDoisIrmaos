@@ -34,6 +34,44 @@ function dinheiroEmCentavos(valor, campo) {
   return Math.round(n * 100);
 }
 
+const soNumeros = (valor) => String(valor ?? '').replace(/\D/g, '');
+
+/**
+ * CPF com 11 números e dígitos verificadores corretos.
+ * Devolve só os números ('' quando vazio e opcional).
+ */
+function cpf(valor, { obrigatorio = false } = {}) {
+  const n = soNumeros(valor);
+  if (!n) {
+    if (obrigatorio) throw new ErroHttp(400, 'O campo "CPF" é obrigatório.');
+    return '';
+  }
+  const invalido = new ErroHttp(400, n.length !== 11
+    ? 'CPF incompleto: informe os 11 números, no formato xxx.xxx.xxx-xx.'
+    : 'CPF inválido. Confira os números digitados.');
+  if (n.length !== 11 || /^(\d)\1{10}$/.test(n)) throw invalido;
+  for (const tamanho of [9, 10]) {
+    let soma = 0;
+    for (let i = 0; i < tamanho; i++) soma += Number(n[i]) * (tamanho + 1 - i);
+    if (((soma * 10) % 11) % 10 !== Number(n[tamanho])) throw invalido;
+  }
+  return n;
+}
+
+/** Telefone com DDD + 9 dígitos (11 números). Devolve só os números ('' quando vazio e opcional). */
+function telefone(valor, { obrigatorio = false } = {}) {
+  let n = soNumeros(valor);
+  if (n.length === 13 && n.startsWith('55')) n = n.slice(2); // com o código do país (+55)
+  if (!n && obrigatorio) throw new ErroHttp(400, 'O campo "telefone" é obrigatório.');
+  if (n && n.length !== 11) {
+    throw new ErroHttp(400, 'Telefone incompleto: informe DDD + 9 dígitos, no formato (xx) xxxxx-xxxx.');
+  }
+  return n;
+}
+
+const formatarCpf = (n) => (n ? n.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4') : '');
+const formatarTelefone = (n) => (n ? n.replace(/^(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3') : '');
+
 /** Identificador numérico vindo da URL ou do corpo. */
 function id(valor, campo = 'id') {
   const n = Number(valor);
@@ -59,4 +97,6 @@ function tratarErros(erro, req, res, next) { // eslint-disable-line no-unused-va
   res.status(500).json({ erro: 'Erro interno no servidor. Tente novamente.' });
 }
 
-module.exports = { ErroHttp, texto, inteiro, dinheiroEmCentavos, id, tratarErros };
+module.exports = {
+  ErroHttp, texto, inteiro, dinheiroEmCentavos, id, tratarErros, cpf, telefone, formatarCpf, formatarTelefone,
+};

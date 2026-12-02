@@ -180,6 +180,46 @@ function preencherDadosLoja() {
 
 document.addEventListener('DOMContentLoaded', preencherDadosLoja);
 
+// ---------------------------------------------------------------------
+// CPF e telefone: só números, com máscara enquanto digita
+// ---------------------------------------------------------------------
+const soNumeros = (valor) => String(valor ?? '').replace(/\D/g, '');
+
+/** "52998224725" → "529.982.247-25" (aceita digitação parcial; no máximo 11 números) */
+function formatarCpf(valor) {
+  return soNumeros(valor).slice(0, 11)
+    .replace(/^(\d{3})(\d)/, '$1.$2')
+    .replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3')
+    .replace(/\.(\d{3})(\d)/, '.$1-$2');
+}
+
+/** "31971149666" → "(31) 97114-9666" (aceita digitação parcial; no máximo 11 números) */
+function formatarTelefone(valor) {
+  let d = soNumeros(valor);
+  if (d.length > 11 && d.startsWith('55')) d = d.slice(2); // número colado com o código do país (+55)
+  d = d.slice(0, 11);
+  if (d.length <= 2) return d.length ? `(${d}` : '';
+  if (d.length <= 7) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+}
+
+/** Confere os dígitos verificadores do CPF. */
+function cpfValido(valor) {
+  const cpf = soNumeros(valor);
+  if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
+  for (const tamanho of [9, 10]) {
+    let soma = 0;
+    for (let i = 0; i < tamanho; i++) soma += Number(cpf[i]) * (tamanho + 1 - i);
+    if (((soma * 10) % 11) % 10 !== Number(cpf[tamanho])) return false;
+  }
+  return true;
+}
+
+/** Aplica a máscara no campo a cada digitação (e também ao colar um valor). */
+function mascarar(campo, formatar) {
+  campo.addEventListener('input', () => { campo.value = formatar(campo.value); });
+}
+
 /** Botão de olho nos campos de senha: mostra/esconde o que está sendo digitado. */
 const OLHO_ABERTO = '<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>';
 const OLHO_FECHADO = '<path d="M10.6 5.1A10.4 10.4 0 0 1 12 5c6.4 0 10 7 10 7a17.6 17.6 0 0 1-2.4 3.3M6.6 6.6A17.4 17.4 0 0 0 2 12s3.6 7 10 7a9.7 9.7 0 0 0 5.4-1.6M9.9 9.9a3 3 0 0 0 4.2 4.2M3 3l18 18"/>';

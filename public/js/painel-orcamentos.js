@@ -8,7 +8,7 @@ async function carregar() {
   document.getElementById('lista').innerHTML = orcamentos.length ? orcamentos.map((o) => `
     <tr>
       <td><b>#${o.id}</b></td>
-      <td><strong>${esc(o.cliente_nome)}</strong><br><small class="ajuda">${esc([o.cliente_documento && 'CPF/CNPJ ' + o.cliente_documento, o.cliente_telefone].filter(Boolean).join(' · '))}</small>${o.pedido_site_id ? `<br><small class="ajuda">Pedido do site #${o.pedido_site_id}</small>` : ''}</td>
+      <td><strong>${esc(o.cliente_nome)}</strong><br><small class="ajuda">${esc([o.cliente_documento && 'CPF ' + o.cliente_documento, o.cliente_telefone].filter(Boolean).join(' · '))}</small>${o.pedido_site_id ? `<br><small class="ajuda">Pedido do site #${o.pedido_site_id}</small>` : ''}</td>
       <td>${dataHora(o.data_emissao)}</td>
       <td>${data(o.data_validade)}</td>
       <td class="num">${o.qtd_itens}</td>

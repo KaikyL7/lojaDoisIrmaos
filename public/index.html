@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
-  <link rel="stylesheet" href="/css/estilo.css?v=4">
+  <link rel="stylesheet" href="/css/estilo.css?v=5">
 </head>
 <body>
   <a class="sr-only" href="#conteudo">Pular para o conteúdo</a>
@@ -130,8 +130,9 @@
           <p>Localizada no centro de Alvinópolis-MG, a Dois Irmãos atende a região com materiais de construção, acabamentos, ferramentas e componentes elétricos e hidráulicos para construções, reformas e manutenções.</p>
           <p>O catálogo do site mostra a descrição técnica de cada item, para você chegar ao balcão sabendo exatamente o que precisa.</p>
         </div>
-        <!-- Troque pela foto do interior: <div class="foto-banner"><img src="/img/interior.jpg" alt="Balcão da loja"></div> -->
-        <div class="foto-banner sem-foto claro"><span>Foto do balcão ou do interior da loja</span></div>
+        <div class="foto-banner">
+          <img src="/img/interior.jpg" alt="Interior da loja Dois Irmãos: balcão de atendimento, prateleiras de ferramentas e materiais elétricos, louças e tintas" width="1200" height="900" loading="lazy">
+        </div>
       </div>
     </section>
 
@@ -181,13 +182,30 @@
           <li><svg class="icone" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20M6 15h4"/></svg>Cartão</li>
         </ul>
       </div>
+      <div class="rodape-creditos">
+        <h3><a href="/creditos">Créditos</a></h3>
+      </div>
     </div>
-    <div class="container creditos">© <span data-loja="ano"></span> Loja Dois Irmãos – Casa &amp; Obra · Projeto acadêmico de Sistemas Web I – UFOP · <a href="/creditos">Créditos das fotos</a></div>
+    <div class="container creditos">
+      <div class="creditos-texto">
+        <p>© <span data-loja="ano"></span> Loja Dois Irmãos Casa &amp; Obra. Localizada na cidade de Alvinópolis/MG. CNPJ: 64.922.259/0001-72.</p>
+        <p>Uma grande variedade de produtos de materiais de construção em geral, ferramentas, materiais de acabamento, produtos hidráulicos e materiais elétricos. As imagens dos produtos são meramente ilustrativas. Atendimento por telefone de segunda a sexta, das 7:00 às 18:00, e aos sábados, das 7:00 às 12:00. Todos os preços e condições comerciais estão sujeitos a alteração sem aviso prévio e são válidos para orçamentos feitos pelo site.</p>
+      </div>
+      <div class="desenvolvido">
+        <span>Desenvolvido por:</span>
+        <button class="btn-desenvolvedores" type="button" popovertarget="info-desenvolvedores" aria-label="Ver quem desenvolveu o site" title="Quem desenvolveu o site"><svg class="icone" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 9.5L12 4.5 2 9.5l10 5 10-5z"/><path d="M6 11.5v5c3.2 2.2 8.8 2.2 12 0v-5"/><path d="M22 9.5v5.5"/></svg></button>
+        <div class="balao-desenvolvedores" id="info-desenvolvedores" popover>
+          <p>Projeto acadêmico de Sistemas Web I.</p>
+          <p>Desenvolvido por <strong>Kaiky Linhares</strong> e <strong>Letícia Ferreira</strong>.</p>
+          <p>Alunos da UFOP – Campus ICEA.</p>
+        </div>
+      </div>
+    </div>
   </footer>
   <a class="whatsapp-flutuante" data-whatsapp href="#" target="_blank" rel="noopener" aria-label="Chamar a loja no WhatsApp"><svg class="icone" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12z"/></svg></a>
 
-  <script src="/js/comum.js?v=3"></script>
-  <script src="/js/site.js?v=3"></script>
+  <script src="/js/comum.js?v=4"></script>
+  <script src="/js/site.js?v=4"></script>
   <script src="/js/inicio.js"></script>
 </body>
 </html>

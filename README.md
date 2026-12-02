@@ -143,7 +143,7 @@ pedimos um novo deploy no painel do Render (*Manual Deploy → Deploy latest com
 |---|---|
 | Controle da movimentação do estoque | telas de Entradas e saídas, Devoluções e Conferência de estoque |
 | Consultar a quantidade disponível em tempo real | tela Produtos e estoque e catálogo do site, que se atualizam sozinhos |
-| Estoque com nome, preço e imagem de cada produto | cadastro de produtos (com foto enviada ou ilustração) e catálogo |
+| Estoque com nome, preço e imagem de cada produto | cadastro de produtos (com foto enviada pelo painel) e catálogo |
 | Geração e emissão de orçamentos | telas Novo orçamento e Orçamentos (dá para imprimir, salvar em PDF e mandar por WhatsApp) |
 | Autenticação e acesso de funcionários | login individual, com perfis de Atendente e Gerente |
 
@@ -208,7 +208,7 @@ lojaDoisIrmaos/
     ├── 404.html            # página de "não encontrado"
     ├── css/                # estilo.css (site) e painel.css
     ├── js/                 # um arquivo por página, mais comum.js, site.js e painel.js
-    ├── img/                # logo e ilustrações dos produtos
+    ├── img/                # logo, fachada e fotos dos produtos
     └── painel/             # páginas internas (estoque, orçamentos...)
 ```
 

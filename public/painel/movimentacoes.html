@@ -8,8 +8,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;800&amp;family=Inter:wght@400;500;600;700&amp;display=swap">
-  <link rel="stylesheet" href="/css/estilo.css?v=4">
-  <link rel="stylesheet" href="/css/painel.css?v=2">
+  <link rel="stylesheet" href="/css/estilo.css?v=5">
+  <link rel="stylesheet" href="/css/painel.css?v=4">
 </head>
 <body class="painel">
   <div class="layout">
@@ -21,8 +21,40 @@
         </div>
       </div>
 
-      <div class="coluna-larga">
-        <section class="cartao">
+      <section class="cartao cartao-mov">
+        <h2>Registrar movimentação</h2>
+        <form id="form-mov" novalidate>
+          <div id="mov-erro" class="oculto" role="alert"></div>
+          <div class="linha-mov">
+            <div class="campo">
+              <span class="rotulo" id="m-tipo-rotulo">Tipo *</span>
+              <div class="escolha-tipo" role="radiogroup" aria-labelledby="m-tipo-rotulo">
+                <label><input type="radio" name="tipo" value="entrada" checked> Entrada</label>
+                <label><input type="radio" name="tipo" value="saida"> Saída</label>
+              </div>
+            </div>
+            <div class="campo campo-produto">
+              <label for="m-produto">Produto *</label>
+              <select id="m-produto" name="produto_id" required></select>
+            </div>
+            <div class="campo campo-qtd">
+              <label for="m-qtd">Quantidade *</label>
+              <input id="m-qtd" name="quantidade" type="number" min="1" step="1" required>
+            </div>
+            <div class="campo campo-obs">
+              <label for="m-obs" id="m-obs-rotulo">Nota fiscal / fornecedor</label>
+              <input id="m-obs" name="observacao" maxlength="300">
+            </div>
+            <button class="btn btn-primario" type="submit" id="m-enviar">Registrar entrada</button>
+          </div>
+          <div class="info-produto oculto" id="m-info"></div>
+          <p class="ajuda">Responsável: <b id="m-funcionario"></b> · data e hora registradas automaticamente.
+            Devoluções de clientes são registradas em <a href="/painel/devolucoes.html">Devoluções</a>,
+            pois só voltam ao estoque após a conferência da mercadoria.</p>
+        </form>
+      </section>
+
+      <section class="cartao">
           <div class="cartao-topo">
             <h2>Histórico de movimentações</h2>
             <span class="ao-vivo">Tempo real</span>
@@ -67,40 +99,11 @@
               <tbody id="historico"></tbody>
             </table>
           </div>
-        </section>
-
-        <section class="cartao cartao-form">
-          <h2>Registrar movimentação</h2>
-          <form id="form-mov" novalidate>
-            <div class="escolha-tipo" role="radiogroup" aria-label="Tipo de movimentação">
-              <label><input type="radio" name="tipo" value="entrada" checked> Entrada</label>
-              <label><input type="radio" name="tipo" value="saida"> Saída</label>
-            </div>
-            <div id="mov-erro" class="oculto" role="alert"></div>
-            <div class="campo">
-              <label for="m-produto">Produto *</label>
-              <select id="m-produto" name="produto_id" required></select>
-            </div>
-            <div class="info-produto oculto" id="m-info"></div>
-            <div class="campo">
-              <label for="m-qtd">Quantidade *</label>
-              <input id="m-qtd" name="quantidade" type="number" min="1" step="1" required>
-            </div>
-            <div class="campo">
-              <label for="m-obs" id="m-obs-rotulo">Nota fiscal / fornecedor</label>
-              <input id="m-obs" name="observacao" maxlength="300">
-            </div>
-            <p class="ajuda">Responsável: <b id="m-funcionario"></b> · data e hora registradas automaticamente.</p>
-            <button class="btn btn-primario" type="submit" id="m-enviar">Registrar entrada</button>
-          </form>
-          <p class="ajuda">Devoluções de clientes são registradas em <a href="/painel/devolucoes.html">Devoluções</a>,
-            pois só voltam ao estoque após a conferência da mercadoria.</p>
-        </section>
-      </div>
+      </section>
     </main>
   </div>
 
-  <script src="/js/comum.js?v=3"></script>
+  <script src="/js/comum.js?v=4"></script>
   <script src="/js/painel.js?v=4"></script>
   <script src="/js/painel-movimentacoes.js"></script>
 </body>

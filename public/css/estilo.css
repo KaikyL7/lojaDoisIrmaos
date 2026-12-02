@@ -685,9 +685,59 @@ dialog::backdrop { background: rgba(31, 35, 40, 0.55); }
 .formas-pagamento svg { color: var(--ouro); flex: none; }
 
 @media (min-width: 861px) {
-  .rodape-grade { grid-template-columns: 1.2fr 1fr 1fr; }
+  .rodape-grade { grid-template-columns: 1.2fr 1fr 1fr 0.6fr; }
 }
-.creditos { border-top: 1px solid #222; padding: 1.25rem 0 1.75rem; font-size: 0.82rem; color: #8c8a86; }
+.rodape-site .rodape-creditos h3 a { color: var(--ouro); }
+.rodape-site .rodape-creditos h3 a:hover { color: #e3c25a; text-decoration: underline; text-underline-offset: 3px; }
+
+/* Faixa de baixo: texto da loja à esquerda, "Desenvolvido por" no canto direito */
+.creditos {
+  border-top: 1px solid #222;
+  padding: 1.25rem 0 1.75rem;
+  font-size: 0.82rem;
+  color: #8c8a86;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+.creditos-texto { display: flex; flex-direction: column; gap: 0.45rem; line-height: 1.55; max-width: 900px; }
+.desenvolvido { display: flex; align-items: center; gap: 0.35rem; flex: none; font-size: 0.75rem; }
+.btn-desenvolvedores {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid #3a3a3a;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ouro);
+  cursor: pointer;
+}
+.btn-desenvolvedores:hover { border-color: var(--ouro); background: #1a1a1a; }
+.btn-desenvolvedores:focus-visible { outline: 2px solid var(--ouro); outline-offset: 2px; }
+/* Balão (popover nativo do navegador): fecha ao clicar fora ou apertar Esc */
+.balao-desenvolvedores {
+  inset: auto 1rem 4.5rem auto;
+  margin: 0;
+  max-width: min(320px, calc(100vw - 2rem));
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--ouro);
+  border-radius: 10px;
+  background: #151515;
+  color: #d6d3cd;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+.balao-desenvolvedores p { margin: 0; }
+.balao-desenvolvedores p + p { margin-top: 0.3rem; }
+.balao-desenvolvedores strong { color: var(--ouro); }
+@media (max-width: 700px) {
+  .creditos { flex-direction: column; align-items: flex-start; }
+  .desenvolvido { align-self: flex-end; }
+}
 
 /* Botão flutuante do WhatsApp */
 .whatsapp-flutuante {

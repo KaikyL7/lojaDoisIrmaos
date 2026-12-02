@@ -42,7 +42,7 @@ async function carregar() {
     <div class="meta">
       <div><span>Cliente</span>${esc(o.cliente_nome)}</div>
       ${o.cliente_telefone ? `<div><span>Telefone</span>${esc(o.cliente_telefone)}</div>` : ''}
-      ${o.cliente_documento ? `<div><span>CPF / CNPJ</span>${esc(o.cliente_documento)}</div>` : ''}
+      ${o.cliente_documento ? `<div><span>CPF</span>${esc(o.cliente_documento)}</div>` : ''}
       <div><span>Data de emissão</span>${dataHora(o.data_emissao)}</div>
       <div><span>Válido até</span>${data(o.data_validade)}</div>
       <div><span>Atendente</span>${esc(o.funcionario)}</div>

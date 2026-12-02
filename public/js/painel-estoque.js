@@ -8,8 +8,7 @@ const formProduto = document.getElementById('form-produto');
 let produtos = [];
 let categorias = [];
 let editando = null;          // produto em edição (null = novo)
-let imagemEscolhida = null;   // caminho de ilustração
-let fotoEnviada = null;       // data URL da foto enviada
+let fotoEnviada = null;       // data URL da foto enviada agora
 
 async function carregarCategorias() {
   ({ categorias } = await api('/api/categorias'));
@@ -90,20 +89,17 @@ async function abrirDetalhes(id) {
 // ---------------------------------------------------------------------
 // Cadastro / edição (gerente)
 // ---------------------------------------------------------------------
-let ilustracoes = [];
-
-function desenharGaleria() {
-  document.getElementById('galeria').innerHTML = ilustracoes.map((src) => `
-    <button type="button" data-ilustracao="${esc(src)}" aria-pressed="${src === imagemEscolhida && !fotoEnviada}"
-      title="${esc(src.split('/').pop().replace('.svg', ''))}"><img src="${esc(src)}" alt=""></button>`).join('');
-}
-
+/** Mostra a foto escolhida (ou o aviso "Nenhuma foto enviada"). */
 function definirPrevia(src) {
-  document.getElementById('previa').src = src;
+  const previa = document.getElementById('previa');
+  previa.hidden = !src;
+  if (src) previa.src = src;
+  else previa.removeAttribute('src');
+  document.getElementById('previa-vazia').hidden = Boolean(src);
+  document.getElementById('p-foto-rotulo').textContent = src ? 'Trocar foto' : 'Enviar foto';
 }
 
 async function abrirFormulario(id) {
-  if (!ilustracoes.length) ({ ilustracoes } = await api('/api/ilustracoes'));
   editando = id ? produtos.find((p) => p.id === id) || (await api('/api/produtos/' + id)).produto : null;
   formProduto.reset();
   fotoEnviada = null;
@@ -126,25 +122,12 @@ async function abrirFormulario(id) {
     f.especificacoes.value = editando.especificacoes || '';
     f.grupo_semelhanca.value = editando.grupo_semelhanca || '';
     f.destaque.checked = Boolean(editando.destaque);
-    imagemEscolhida = editando.imagem;
     btnAtivo.textContent = editando.ativo ? 'Desativar produto' : 'Reativar produto';
-  } else {
-    imagemEscolhida = ilustracoes[0] || null;
   }
-  definirPrevia(imagemEscolhida || '');
-  desenharGaleria();
+  // Na edição, a foto atual continua até alguém enviar outra
+  definirPrevia(editando ? editando.imagem : '');
   janelaForm.showModal();
 }
-
-document.getElementById('galeria').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-ilustracao]');
-  if (!b) return;
-  imagemEscolhida = b.dataset.ilustracao;
-  fotoEnviada = null;
-  document.getElementById('p-foto').value = '';
-  definirPrevia(imagemEscolhida);
-  desenharGaleria();
-});
 
 document.getElementById('p-foto').addEventListener('change', (e) => {
   const arquivo = e.target.files[0];
@@ -158,7 +141,6 @@ document.getElementById('p-foto').addEventListener('change', (e) => {
   leitor.onload = () => {
     fotoEnviada = leitor.result;
     definirPrevia(fotoEnviada);
-    desenharGaleria();
   };
   leitor.readAsDataURL(arquivo);
 });
@@ -167,7 +149,12 @@ formProduto.addEventListener('submit', async (e) => {
   e.preventDefault();
   const dados = dadosFormulario(formProduto);
   if (fotoEnviada) dados.imagem_upload = fotoEnviada;
-  else dados.imagem = imagemEscolhida;
+  else if (!editando) {
+    // Produto novo precisa de foto (na edição, sem foto nova, fica a atual)
+    mostrarErro(document.getElementById('form-erro'), new Error('Envie uma foto do produto.'));
+    document.getElementById('form-erro').scrollIntoView({ block: 'nearest' });
+    return;
+  }
   const botao = formProduto.querySelector('[type=submit]');
   botao.disabled = true;
   try {

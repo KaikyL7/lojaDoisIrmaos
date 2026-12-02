@@ -10,9 +10,7 @@ const ICONES = {
   ferramenta: '<path d="M14.5 6.5l3-3 3 3-3 3M17.5 3.5L9 12M9 12l-5.5 5.5a2.1 2.1 0 0 0 3 3L12 15M9 12l3 3"/>',
   rolo: '<rect x="4" y="3" width="14" height="6" rx="1.5"/><path d="M18 6h2v5h-8v3"/><rect x="10.5" y="14" width="3" height="7" rx="1"/>',
   piso: '<rect x="3" y="3" width="8" height="8"/><rect x="13" y="3" width="8" height="8"/><rect x="3" y="13" width="8" height="8"/><rect x="13" y="13" width="8" height="8"/>',
-  caixa: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',
-  ferragem: '<rect x="4" y="3" width="7" height="18" rx="1.5"/><rect x="13" y="3" width="7" height="18" rx="1.5"/><path d="M11 7.5h2M11 12h2M11 16.5h2"/>',
-  whatsapp: '<path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12z"/>',
+  caixa: '<path d="M3 7l9-4 9 4v10l-9 4-9-4z"/><path d="M3 7l9 4 9-4M12 11v10"/>',  whatsapp: '<path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12z"/>',
   check: '<path d="M20 6L9 17l-5-5"/>',
   alerta: '<path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17h.01"/>',
   x: '<path d="M18 6L6 18M6 6l12 12"/>',
@@ -122,23 +120,7 @@ document.addEventListener('DOMContentLoaded', () => {
 // O pedido fica registrado nos orçamentos do painel da loja.
 // ---------------------------------------------------------------------
 const CHAVE_NOME = 'dois-irmaos-nome';
-
-function formatarCpf(valor) {
-  const d = String(valor).replace(/\D/g, '').slice(0, 11);
-  return d.replace(/^(\d{3})(\d)/, '$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d)/, '.$1-$2');
-}
-
-/** Confere os dígitos verificadores do CPF. */
-function cpfValido(valor) {
-  const cpf = String(valor).replace(/\D/g, '');
-  if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) return false;
-  for (const tamanho of [9, 10]) {
-    let soma = 0;
-    for (let i = 0; i < tamanho; i++) soma += Number(cpf[i]) * (tamanho + 1 - i);
-    if (((soma * 10) % 11) % 10 !== Number(cpf[tamanho])) return false;
-  }
-  return true;
-}
+// formatarCpf, cpfValido e mascarar ficam em comum.js (usados também no painel)
 
 let janelaDados = null;
 
@@ -175,7 +157,7 @@ function criarJanelaDados() {
     if (e.target === dialog || e.target.closest('[data-fechar]')) dialog.close();
   });
   const cpf = dialog.querySelector('[name="cpf"]');
-  cpf.addEventListener('input', () => { cpf.value = formatarCpf(cpf.value); });
+  mascarar(cpf, formatarCpf);
   return dialog;
 }
 

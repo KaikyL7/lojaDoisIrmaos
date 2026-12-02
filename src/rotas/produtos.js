@@ -3,7 +3,7 @@ const express = require('express');
 const { consultar, consultarUm, transacao } = require('../db');
 const { ErroHttp, texto, inteiro, dinheiroEmCentavos, id } = require('../erros');
 const { exigirLogin, exigirGerente } = require('../autenticacao');
-const { resolverImagem, listarIlustracoes } = require('../imagens');
+const { resolverImagem } = require('../imagens');
 const { movimentar } = require('../estoque');
 const { avisar } = require('../tempo-real');
 
@@ -101,10 +101,6 @@ rotas.post('/categorias', exigirGerente, async (req, res) => {
     [nome]
   );
   res.status(201).json(c);
-});
-
-rotas.get('/ilustracoes', exigirLogin, (req, res) => {
-  res.json({ ilustracoes: listarIlustracoes() });
 });
 
 // ---------------------------------------------------------------------

@@ -1,10 +1,7 @@
 // Fotos de produto enviadas pelo painel (PNG, JPG ou WEBP, até 2 MB).
 // São guardadas na tabela "imagens" do banco e servidas em /imagens/<id>.
-const fs = require('node:fs');
-const path = require('node:path');
 const { ErroHttp } = require('./erros');
 
-const PASTA_ILUSTRACOES = path.join(__dirname, '..', 'public', 'img', 'produtos');
 const TAMANHO_MAX = 2 * 1024 * 1024;
 const TIPOS = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' };
 
@@ -27,19 +24,9 @@ function lerImagemEnviada(dataUrl) {
   return { tipo: TIPOS[tipo], dados };
 }
 
-/** Lista as ilustrações prontas que podem ser usadas quando não há foto. */
-function listarIlustracoes() {
-  try {
-    return fs.readdirSync(PASTA_ILUSTRACOES).filter((f) => f.endsWith('.svg')).sort()
-      .map((f) => `/img/produtos/${f}`);
-  } catch {
-    return [];
-  }
-}
-
 /**
- * Decide a imagem do produto: nova foto enviada (gravada no banco),
- * ilustração escolhida ou a imagem atual. Chamar dentro da transação.
+ * Decide a imagem do produto: a foto enviada agora (gravada no banco)
+ * ou, na edição, a imagem que o produto já tem. Chamar dentro da transação.
  */
 async function resolverImagem(cliente, body, imagemAtual, usuarioId) {
   if (body.imagem_upload) {
@@ -50,14 +37,8 @@ async function resolverImagem(cliente, body, imagemAtual, usuarioId) {
     );
     return `/imagens/${rows[0].id}`;
   }
-  if (body.imagem) {
-    const escolhida = String(body.imagem);
-    if (escolhida === imagemAtual) return imagemAtual;
-    if (listarIlustracoes().includes(escolhida)) return escolhida;
-    throw new ErroHttp(400, 'Ilustração inválida.');
-  }
   if (imagemAtual) return imagemAtual;
-  throw new ErroHttp(400, 'Todo produto precisa ter uma imagem. Envie uma foto ou escolha uma ilustração.');
+  throw new ErroHttp(400, 'Todo produto precisa ter uma foto. Envie uma imagem PNG, JPG ou WEBP de até 2 MB.');
 }
 
-module.exports = { lerImagemEnviada, listarIlustracoes, resolverImagem };
+module.exports = { lerImagemEnviada, resolverImagem };

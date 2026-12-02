@@ -1,25 +1,11 @@
 // Pedidos de orçamento enviados pelo site (lista do cliente + nome e CPF)
 const express = require('express');
 const { consultar, consultarUm, transacao } = require('../db');
-const { ErroHttp, texto, inteiro, id } = require('../erros');
+const { ErroHttp, texto, inteiro, id, cpf: validarCpf } = require('../erros');
 const { exigirLogin } = require('../autenticacao');
 const { avisar } = require('../tempo-real');
 
 const rotas = express.Router();
-
-/** Confere os dígitos verificadores do CPF. Devolve só os números ou lança erro. */
-function cpfValido(valor) {
-  const cpf = String(valor ?? '').replace(/\D/g, '');
-  const invalido = new ErroHttp(400, 'CPF inválido. Confira os números digitados.');
-  if (cpf.length !== 11 || /^(\d)\1{10}$/.test(cpf)) throw invalido;
-  for (const tamanho of [9, 10]) {
-    let soma = 0;
-    for (let i = 0; i < tamanho; i++) soma += Number(cpf[i]) * (tamanho + 1 - i);
-    const digito = ((soma * 10) % 11) % 10;
-    if (digito !== Number(cpf[tamanho])) throw invalido;
-  }
-  return cpf;
-}
 
 // Evita que alguém encha o banco de pedidos falsos: no máximo 5 pedidos a cada 10 minutos por IP
 const envios = new Map(); // ip -> [horários]
@@ -44,7 +30,7 @@ rotas.post('/pedidos-site', async (req, res) => {
   const b = req.body || {};
   const nome = texto(b.nome, 'nome', { obrigatorio: true, max: 120 });
   if (nome.length < 3) throw new ErroHttp(400, 'Informe o nome completo.');
-  const cpf = cpfValido(b.cpf);
+  const cpf = validarCpf(b.cpf, { obrigatorio: true });
 
   if (!Array.isArray(b.itens) || b.itens.length === 0) throw new ErroHttp(400, 'Sua lista está vazia.');
   if (b.itens.length > 100) throw new ErroHttp(400, 'Itens demais em um único pedido.');
