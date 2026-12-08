@@ -66,3 +66,8 @@ database/        schema.sql (tabelas e gatilhos) e seed.sql (dados de exemplo)
 src/             banco, login, regras de estoque e rotas da API
 public/          páginas do site e do painel, CSS, JavaScript e imagens
 ```
+
+## Relatório Experiência do Usuário (UX)
+Segue o arquivo PDF do Relatório, com testes realizados individualmente por diferentes perfis de usuários da aplicação. 
+
+[Relatório UX.pdf](https://github.com/user-attachments/files/35725696/Relatorio.UX.pdf)
