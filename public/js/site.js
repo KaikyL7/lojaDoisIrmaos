@@ -83,6 +83,11 @@ function mensagemDaLista(lista, cliente) {
     lista.map((i) => `- ${i.quantidade} ${i.unidade} de ${i.codigo ? i.codigo + ' - ' : ''}${i.nome}`).join('\n');
   if (cliente) {
     texto += `\n\nNome: ${cliente.nome}\nCPF: ${cliente.cpf}`;
+    if (cliente.tipo === 'entrega') {
+      texto += `\nEntrega\nEndereço: ${cliente.endereco}\nCEP: ${cliente.cep}`;
+    } else if (cliente.tipo === 'retirada') {
+      texto += '\nRetirada na loja';
+    }
     if (cliente.pedido) texto += `\nPedido nº ${cliente.pedido} (feito pelo site)`;
   }
   return texto;
@@ -106,10 +111,22 @@ document.addEventListener('DOMContentLoaded', () => {
   if (campo && params.get('q') && location.pathname.startsWith('/catalogo')) campo.value = params.get('q');
 });
 
-// Antes de abrir o WhatsApp o cliente informa nome e CPF, e o pedido fica registrado no painel.
+// Antes de abrir o WhatsApp o cliente informa nome, CPF e se quer retirada ou entrega.
+// O pedido fica registrado no painel.
 const CHAVE_NOME = 'dois-irmaos-nome';
 
 let janelaDados = null;
+
+function formatarCep(valor) {
+  const n = String(valor || '').replace(/\D/g, '').slice(0, 8);
+  return n.length > 5 ? `${n.slice(0, 5)}-${n.slice(5)}` : n;
+}
+
+// Mostra endereço e CEP só quando "Entrega" está marcada
+function atualizarCamposEntrega(form) {
+  const entrega = form.elements.tipo.value === 'entrega';
+  form.querySelector('[data-entrega]').classList.toggle('oculto', !entrega);
+}
 
 function criarJanelaDados() {
   const dialog = document.createElement('dialog');
@@ -122,8 +139,15 @@ function criarJanelaDados() {
         <button class="fechar" type="button" data-fechar aria-label="Fechar">&times;</button>
       </div>
       <div class="dialog-corpo">
-        <p class="ajuda">Assim a loja sabe para quem é o orçamento. Seu nome e CPF vão na mensagem do WhatsApp e ficam registrados só para o atendimento da loja.</p>
+        <p class="ajuda">Assim a loja sabe para quem é o orçamento. Seus dados vão na mensagem do WhatsApp e ficam registrados só para o atendimento da loja.</p>
         <div class="oculto" data-erro role="alert"></div>
+       <fieldset class="campo opcoes-atendimento">
+          <legend class="rotulo">Como você quer receber? *</legend>
+          <div class="opcoes">
+            <label class="opcao-check"><input type="radio" name="tipo" value="retirada" checked> Retirada na loja</label>
+            <label class="opcao-check"><input type="radio" name="tipo" value="entrega"> Entrega</label>
+          </div>
+        </fieldset>
         <div class="campo">
           <label for="dados-nome">Nome completo *</label>
           <input id="dados-nome" name="nome" required minlength="3" maxlength="120" autocomplete="name">
@@ -131,6 +155,16 @@ function criarJanelaDados() {
         <div class="campo">
           <label for="dados-cpf">CPF *</label>
           <input id="dados-cpf" name="cpf" required inputmode="numeric" maxlength="14" placeholder="000.000.000-00" autocomplete="off">
+        </div>
+        <div class="oculto" data-entrega>
+          <div class="campo">
+            <label for="dados-endereco">Endereço de entrega *</label>
+            <input id="dados-endereco" name="endereco" maxlength="200" placeholder="Rua, número, bairro, cidade" autocomplete="street-address">
+          </div>
+          <div class="campo">
+            <label for="dados-cep">CEP *</label>
+            <input id="dados-cep" name="cep" inputmode="numeric" maxlength="9" placeholder="00000-000" autocomplete="postal-code">
+          </div>
         </div>
         <div class="aviso aviso-sucesso oculto" data-sucesso role="status"></div>
       </div>
@@ -143,15 +177,19 @@ function criarJanelaDados() {
   dialog.addEventListener('click', (e) => {
     if (e.target === dialog || e.target.closest('[data-fechar]')) dialog.close();
   });
-  const cpf = dialog.querySelector('[name="cpf"]');
-  mascarar(cpf, formatarCpf);
+  mascarar(dialog.querySelector('[name="cpf"]'), formatarCpf);
+  mascarar(dialog.querySelector('[name="cep"]'), formatarCep);
+  const form = dialog.querySelector('form');
+  form.addEventListener('change', (e) => {
+    if (e.target.name === 'tipo') atualizarCamposEntrega(form);
+  });
   return dialog;
 }
 
 /**
- * Abre a janela de nome e CPF; ao confirmar, registra o pedido e abre o WhatsApp.
+ * Abre a janela de dados; ao confirmar, registra o pedido e abre o WhatsApp.
  *   itens:     [{ produto_id, quantidade }]
- *   mensagem:  função que recebe { nome, cpf, pedido } e devolve o texto do WhatsApp
+ *   mensagem:  função que recebe { nome, cpf, pedido, tipo, endereco, cep } e devolve o texto do WhatsApp
  *   aoEnviar:  chamada depois que o pedido foi registrado (opcional)
  */
 function pedirDadosEEnviar({ itens, mensagem, aoEnviar }) {
@@ -163,6 +201,7 @@ function pedirDadosEEnviar({ itens, mensagem, aoEnviar }) {
 
   form.reset();
   try { form.elements.nome.value = localStorage.getItem(CHAVE_NOME) || ''; } catch { /* sem armazenamento */ }
+  atualizarCamposEntrega(form);
   caixaErro.classList.add('oculto');
   caixaSucesso.classList.add('oculto');
   form.querySelectorAll('.campo, .dialog-rodape [type="submit"]').forEach((el) => el.classList.remove('oculto'));
@@ -173,24 +212,45 @@ function pedirDadosEEnviar({ itens, mensagem, aoEnviar }) {
     caixaErro.classList.add('oculto');
     const nome = form.elements.nome.value.trim().replace(/\s+/g, ' ');
     const cpf = form.elements.cpf.value;
+    const tipo = form.elements.tipo.value;
+    const endereco = form.elements.endereco.value.trim().replace(/\s+/g, ' ');
+    const cep = soNumeros(form.elements.cep.value);
+
     let problema = '';
-    if (nome.length < 3) problema = 'Informe seu nome completo.';
-    else if (!cpfValido(cpf)) problema = 'CPF inválido. Confira os números digitados.';
+    let campoComErro = null;
+    if (nome.length < 3) {
+      problema = 'Informe seu nome completo.';
+      campoComErro = form.elements.nome;
+    } else if (!cpfValido(cpf)) {
+      problema = 'CPF inválido. Confira os números digitados.';
+      campoComErro = form.elements.cpf;
+    } else if (tipo === 'entrega' && endereco.length < 5) {
+      problema = 'Informe o endereço de entrega completo.';
+      campoComErro = form.elements.endereco;
+    } else if (tipo === 'entrega' && cep.length !== 8) {
+      problema = 'CEP inválido. Informe os 8 números.';
+      campoComErro = form.elements.cep;
+    }
     if (problema) {
       mostrarErro(caixaErro, new Error(problema));
-      (nome.length < 3 ? form.elements.nome : form.elements.cpf).focus();
+      campoComErro.focus();
       return;
     }
 
     botao.disabled = true;
     try {
-      const pedido = await api('/api/pedidos-site', { metodo: 'POST', dados: { nome, cpf, itens } });
+      const dados = { nome, cpf, itens, tipo_atendimento: tipo };
+      if (tipo === 'entrega') { dados.endereco = endereco; dados.cep = cep; }
+      const pedido = await api('/api/pedidos-site', { metodo: 'POST', dados });
       try { localStorage.setItem(CHAVE_NOME, nome); } catch { /* sem armazenamento */ }
-      const link = linkWhatsApp(mensagem({ nome, cpf: formatarCpf(cpf), pedido: pedido.id }));
+      const link = linkWhatsApp(mensagem({
+        nome, cpf: formatarCpf(cpf), pedido: pedido.id, tipo, endereco, cep: formatarCep(cep),
+      }));
       window.open(link, '_blank', 'noopener');
 
       // Se o navegador bloquear a nova aba, o cliente ainda tem o botão
       form.querySelectorAll('.campo, .dialog-rodape [type="submit"]').forEach((el) => el.classList.add('oculto'));
+      form.querySelector('[data-entrega]').classList.add('oculto');
       caixaSucesso.innerHTML = `<strong>Pedido nº ${pedido.id} registrado!</strong><br>
         Agora é só enviar a mensagem no WhatsApp. Se ele não abriu, toque no botão abaixo.<br>
         <a class="btn btn-primario" href="${esc(link)}" target="_blank" rel="noopener">Abrir WhatsApp</a>`;

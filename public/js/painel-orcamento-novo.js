@@ -153,6 +153,14 @@ async function carregarPedido() {
     }
     formOrc.cliente_nome.value = pedido.cliente_nome;
     formOrc.elements.cliente_documento.value = formatarCpf(pedido.cliente_cpf);
+    let textoEntrega = '';
+if (pedido.tipo_atendimento === 'entrega') {
+  const cep = (pedido.entrega_cep || '').replace(/^(\d{5})(\d{3})$/, '$1-$2');
+  textoEntrega = `Entrega em: ${pedido.entrega_endereco} - CEP ${cep}`;
+} else if (pedido.tipo_atendimento === 'retirada') {
+  textoEntrega = 'Retirada na loja';
+}
+formOrc.elements.observacoes.value = textoEntrega;
     const foraDoEstoque = [];
     for (const i of pedido.itens) {
       const p = produto(i.produto_id);
@@ -163,8 +171,9 @@ async function carregarPedido() {
     desenharResultados();
     aviso.className = 'aviso aviso-info';
     aviso.innerHTML = `Orçamento do <strong>pedido #${pedido.id}</strong> feito pelo site por <strong>${esc(pedido.cliente_nome)}</strong>.
-      Confira as quantidades antes de emitir.${foraDoEstoque.length
-        ? `<br>Sem estoque no momento (não incluídos): ${foraDoEstoque.map(esc).join(', ')}.` : ''}`;
+      ${textoEntrega ? `<br><strong>${esc(textoEntrega)}</strong>` : ''}
+      <br>Confira as quantidades antes de emitir.${foraDoEstoque.length
+    ? `<br>Sem estoque no momento (não incluídos): ${foraDoEstoque.map(esc).join(', ')}.` : ''}`;
   } catch (erro) {
     mostrarErro(aviso, erro);
   }

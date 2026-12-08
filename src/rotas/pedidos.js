@@ -1,6 +1,6 @@
 const express = require('express');
 const { consultar, consultarUm, transacao } = require('../db');
-const { ErroHttp, texto, inteiro, id, cpf: validarCpf } = require('../erros');
+const { ErroHttp, texto, inteiro, id, cpf: validarCpf, cep: validarCep } = require('../erros');
 const { exigirLogin } = require('../autenticacao');
 const { avisar } = require('../tempo-real');
 
@@ -28,6 +28,16 @@ rotas.post('/pedidos-site', async (req, res) => {
   if (nome.length < 3) throw new ErroHttp(400, 'Informe o nome completo.');
   const cpf = validarCpf(b.cpf, { obrigatorio: true });
 
+   const tipo = b.tipo_atendimento === undefined ? 'retirada' : b.tipo_atendimento;
+  if (!['retirada', 'entrega'].includes(tipo)) throw new ErroHttp(400, 'Escolha retirada ou entrega.');
+  let endereco = null;
+  let cepEntrega = null;
+  if (tipo === 'entrega') {
+    endereco = texto(b.endereco, 'endereço', { obrigatorio: true, max: 200 }).replace(/\s+/g, ' ');
+    if (endereco.length < 5) throw new ErroHttp(400, 'Informe o endereço de entrega completo.');
+    cepEntrega = validarCep(b.cep, { obrigatorio: true });
+  }
+
   if (!Array.isArray(b.itens) || b.itens.length === 0) throw new ErroHttp(400, 'Sua lista está vazia.');
   if (b.itens.length > 100) throw new ErroHttp(400, 'Itens demais em um único pedido.');
   const somados = new Map();
@@ -46,8 +56,10 @@ rotas.post('/pedidos-site', async (req, res) => {
     );
     if (produtos.length === 0) throw new ErroHttp(400, 'Os produtos da lista não estão mais disponíveis no catálogo.');
 
-    const { rows } = await cliente.query(
-      'INSERT INTO pedidos_site (cliente_nome, cliente_cpf) VALUES ($1, $2) RETURNING id', [nome, cpf]
+     const { rows } = await cliente.query(
+      `INSERT INTO pedidos_site (cliente_nome, cliente_cpf, tipo_atendimento, entrega_endereco, entrega_cep)
+       VALUES ($1, $2, $3, $4, $5) RETURNING id`,
+      [nome, cpf, tipo, endereco, cepEntrega]
     );
     const pedidoId = rows[0].id;
     for (const p of produtos) {
@@ -65,7 +77,7 @@ rotas.post('/pedidos-site', async (req, res) => {
 });
 
 const CONSULTA_PEDIDOS = `
-  SELECT pe.id, pe.cliente_nome, pe.cliente_cpf, pe.data, pe.status, pe.data_atendimento, pe.orcamento_id,
+  SELECT pe.id, pe.cliente_nome, pe.cliente_cpf, pe.tipo_atendimento, pe.entrega_endereco, pe.entrega_cep, pe.data, pe.status, pe.data_atendimento, pe.orcamento_id,
          u.nome AS atendido_por,
          COALESCE((SELECT json_agg(json_build_object(
                      'produto_id', i.produto_id, 'codigo', i.produto_codigo, 'nome', i.produto_nome,

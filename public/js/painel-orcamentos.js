@@ -21,13 +21,21 @@ async function carregar() {
 // Pedidos que os clientes fizeram pelo site e ainda não viraram orçamento
 let pedidos = [];
 
+function resumoEntrega(p) {
+  if (p.tipo_atendimento === 'retirada') return '<span class="selo selo-neutro">Retirada na loja</span>';
+  if (p.tipo_atendimento !== 'entrega') return '';
+  const cep = (p.entrega_cep || '').replace(/^(\d{5})(\d{3})$/, '$1-$2');
+  return `<span class="selo selo-info">Entrega</span><br>
+    <small class="ajuda">${esc(p.entrega_endereco || '')} · CEP ${esc(cep)}</small>`;
+}
+
 async function carregarPedidos() {
   ({ pedidos } = await api('/api/pedidos-site?status=novo'));
   document.getElementById('pedidos-site').classList.toggle('oculto', pedidos.length === 0);
   document.getElementById('lista-pedidos').innerHTML = pedidos.map((p) => `
     <tr>
       <td><b>#${p.id}</b><br><small class="ajuda">${dataHora(p.data)}</small></td>
-      <td><strong>${esc(p.cliente_nome)}</strong><br><small class="ajuda">CPF ${esc(p.cliente_cpf.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4'))}</small></td>
+      <td><strong>${esc(p.cliente_nome)}</strong><br><small class="ajuda">CPF ${esc(p.cliente_cpf.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4'))}</small><br>${resumoEntrega(p)}</td>
       <td><ul class="itens-pedido">${p.itens.map((i) =>
         `<li>${i.quantidade} ${esc(i.unidade)} · ${i.codigo ? esc(i.codigo) + ' – ' : ''}${esc(i.nome)}</li>`).join('')}</ul></td>
       <td class="acoes-tabela">

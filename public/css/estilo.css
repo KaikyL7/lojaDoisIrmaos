@@ -941,11 +941,30 @@ dialog::backdrop { background: rgba(31, 35, 40, 0.55); }
 .especificacoes th { padding-right: 1rem; }
 @media (max-width: 520px) { .tabela-comparacao { font-size: 0.82rem; } }
 
-/* Janela de nome e CPF antes do WhatsApp */
-#janela-dados { width: min(460px, calc(100vw - 2rem)); }
-#janela-dados .dialog-corpo > .ajuda { margin: 0 0 1rem; }
-#janela-dados [data-erro] { margin-bottom: 0.9rem; }
-#janela-dados [data-sucesso] .btn { margin-top: 0.75rem; }
+/* Retirada ou entrega (dentro da janela de dados) */
+#janela-dados .opcoes-atendimento {
+  border: 0;
+  padding: 0;
+  margin-inline: 0;
+  min-width: 0;               /* o fieldset vem com bordas e tamanho do navegador */
+}
+#janela-dados .opcoes-atendimento legend { padding: 0; margin-bottom: 0.4rem; }
+#janela-dados .opcoes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  gap: 0.6rem;
+}
+#janela-dados .opcoes .opcao-check {
+  padding: 0.65rem 0.8rem;
+  border: 1px solid var(--borda);
+  border-radius: 8px;
+  background: var(--branco);
+}
+#janela-dados .opcoes .opcao-check:hover { border-color: #c9c2b7; }
+#janela-dados .opcoes .opcao-check:has(input:checked) {
+  border-color: var(--ouro);
+  background: var(--ouro-claro);
+}
 
 /* Campo de senha com botão de olho */
 .campo-senha { position: relative; }

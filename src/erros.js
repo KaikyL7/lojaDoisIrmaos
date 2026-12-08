@@ -62,8 +62,19 @@ function telefone(valor, { obrigatorio = false } = {}) {
   return n;
 }
 
+function cep(valor, { obrigatorio = false } = {}) {
+  const n = soNumeros(valor);
+  if (!n) {
+    if (obrigatorio) throw new ErroHttp(400, 'O campo "CEP" é obrigatório.');
+    return '';
+  }
+  if (n.length !== 8) throw new ErroHttp(400, 'CEP incompleto: informe os 8 números, no formato xxxxx-xxx.');
+  return n;
+}
+
 const formatarCpf = (n) => (n ? n.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/, '$1.$2.$3-$4') : '');
 const formatarTelefone = (n) => (n ? n.replace(/^(\d{2})(\d{5})(\d{4})$/, '($1) $2-$3') : '');
+const formatarCep = (n) => (n ? n.replace(/^(\d{5})(\d{3})$/, '$1-$2') : '');
 
 function id(valor, campo = 'id') {
   const n = Number(valor);
@@ -90,5 +101,5 @@ function tratarErros(erro, req, res, next) {
 }
 
 module.exports = {
-  ErroHttp, texto, inteiro, dinheiroEmCentavos, id, tratarErros, cpf, telefone, formatarCpf, formatarTelefone,
+  ErroHttp, texto, inteiro, dinheiroEmCentavos, id, tratarErros, cpf, telefone, formatarCpf, formatarTelefone, cep, formatarCep,
 };
