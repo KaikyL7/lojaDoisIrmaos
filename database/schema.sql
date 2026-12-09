@@ -127,6 +127,17 @@ CREATE TABLE IF NOT EXISTS pedidos_site (
     orcamento_id      INTEGER      REFERENCES orcamentos(id)
 );
 
+ALTER TABLE pedidos_site
+    ADD COLUMN IF NOT EXISTS tipo_atendimento VARCHAR(10) NOT NULL DEFAULT 'retirada',
+    ADD COLUMN IF NOT EXISTS entrega_endereco VARCHAR(200),
+    ADD COLUMN IF NOT EXISTS entrega_cep      CHAR(8);          -- só os números
+
+ALTER TABLE pedidos_site DROP CONSTRAINT IF EXISTS ck_pedidos_entrega;
+ALTER TABLE pedidos_site ADD CONSTRAINT ck_pedidos_entrega CHECK (
+    tipo_atendimento = 'retirada'
+    OR (tipo_atendimento = 'entrega' AND entrega_endereco IS NOT NULL AND entrega_cep IS NOT NULL)
+);
+
 CREATE TABLE IF NOT EXISTS pedido_site_itens (
     id              INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     pedido_id       INTEGER      NOT NULL REFERENCES pedidos_site(id) ON DELETE CASCADE,
