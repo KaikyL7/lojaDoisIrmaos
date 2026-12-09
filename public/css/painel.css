@@ -121,13 +121,24 @@ body.painel { background: var(--fundo-2); }
   text-decoration: none;
   color: inherit;
   border-top: 3px solid var(--grafite);
+  min-width: 0;
+  container-type: inline-size;
 }
 .indicador span { display: block; font-size: 0.85rem; color: var(--texto-suave); font-weight: 600; }
-.indicador strong { display: block; font-size: 1.75rem; color: var(--grafite); line-height: 1.2; margin-top: 0.2rem; }
+.indicador strong { display: block; font-size: clamp(1.1rem, 13cqw, 1.75rem); color: var(--grafite); line-height: 1.2; margin-top: 0.2rem; white-space: nowrap; }
 .indicador.ouro { border-top-color: var(--ouro); }
 .indicador.alerta { border-top-color: var(--amarelo); }
 .indicador.perigo { border-top-color: var(--vermelho); }
 a.indicador:hover { box-shadow: var(--sombra); }
+
+.indicador {
+  min-width: 0;
+  container-type: inline-size;
+}
+.indicador strong {
+  font-size: clamp(1.1rem, 13cqw, 1.75rem);
+  white-space: nowrap;
+}
 
 .duas-colunas {
   display: grid;
