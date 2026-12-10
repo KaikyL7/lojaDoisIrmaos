@@ -67,7 +67,14 @@ src/             banco, login, regras de estoque e rotas da API
 public/          páginas do site e do painel, CSS, JavaScript e imagens
 ```
 
-## Relatório Experiência do Usuário (UX)
-Segue o arquivo PDF do Relatório, com testes realizados individualmente por diferentes perfis de usuários da aplicação. 
-
+## Documentos do trabalho
+PDF do Relatório UX, com testes realizados individualmente por diferentes perfis de usuários da aplicação. 
 [Relatório UX.pdf](https://github.com/user-attachments/files/35725696/Relatorio.UX.pdf)
+
+PDF com os objetivos do sistema, requisitos funcionais, requisitos não funcionais e regras de negócio.
+[Etapa 3 Sist.Web I.pdf](https://github.com/user-attachments/files/36174762/Etapa.3.Sist.Web.I.pdf)
+
+PDF com o Pitch da apresentação.
+[Projeto loja dois irmãos - Casa  Obra.pdf](https://github.com/user-attachments/files/36174998/Projeto.loja.dois.irmaos.-.Casa.Obra.2.pdf)
+
+
