@@ -4,6 +4,8 @@ Site e sistema de estoque da Loja Dois Irmãos, loja de materiais de construçã
 
 **Site:** https://lojadoisirmaos.onrender.com
 
+**Vídeo da apresentação final:** https://youtu.be/D8wm_jPEo0Y
+
 > O site fica no plano gratuito do Render e "dorme" sem visitas. A primeira abertura pode levar até 50 segundos.
 
 Trabalho de Sistemas Web I – UFOP / ICEA · Prof. Fernando Bernardes de Oliveira
@@ -68,6 +70,9 @@ public/          páginas do site e do painel, CSS, JavaScript e imagens
 ```
 
 ## Documentos do trabalho
+Vídeo da apresentação final do projeto.
+[Apresentação – Projeto Loja Dois Irmãos (YouTube)](https://youtu.be/D8wm_jPEo0Y)
+
 PDF do Relatório UX, com testes realizados individualmente por diferentes perfis de usuários da aplicação. 
 [Relatório UX.pdf](https://github.com/user-attachments/files/35725696/Relatorio.UX.pdf)
 
